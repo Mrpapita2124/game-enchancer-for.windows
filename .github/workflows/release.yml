@@ -1,0 +1,73 @@
+name: Release Portable (Windows x64)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish self-contained portable win-x64
+        shell: pwsh
+        run: |
+          dotnet publish src/Escaladores.App/Escaladores.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o publish/portable-win-x64
+
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v1.0.0' }
+          Copy-Item README.md publish/portable-win-x64/README.md -Force
+          $zipName = "Game-Enhancer-for-Windows-$tag-portable-win-x64.zip"
+          Compress-Archive -Path "publish/portable-win-x64/*" -DestinationPath $zipName -Force
+          "ZIP_NAME=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $notes = @"
+          ## Game Enhancer for Windows ($env:RELEASE_TAG) — Portable (win-x64)
+
+          Aplicación de escritorio independiente para Windows extraída del módulo de **Escaladores** de [Hooandee/panel-de-control](https://github.com/Hooandee/panel-de-control).
+
+          ### Cómo usar la versión portable
+          1. Descarga ``$env:ZIP_NAME``.
+          2. Extrae el contenido en cualquier carpeta.
+          3. Ejecuta ``Escaladores.exe`` (no requiere instalar .NET Runtime, ya viene incluido).
+
+          ### Qué incluye esta versión
+          - **Escaladores**: OptiScaler (canales Recomendada / Estable / Nightly + opción *Usar la calidad del juego*), Modo DLL, HelixSR y Mako (Escalado Espacial vía Lossless Scaling).
+          - **Generación de fotogramas**: integración automática con **Lossless Scaling (LSFG)** y botón rápido **Configurar Lossless** en la barra superior.
+          - **Mods de Optimización Eclipse (Nexus Mods)**: soporte completo para ``.zip``, ``.7z`` y ``.rar`` con respaldo reversible.
+          - **Extras**: acciones en lote, aviso en juego, bandeja del sistema, Wiki de OptiScaler, editor de ``OptiScaler.ini``, capturas y comparativa.
+
+          > Créditos originales a **[Hooandee](https://github.com/Hooandee/panel-de-control)** por el plugin original de Steam Deck.
+          "@
+          $notes | Out-File -Encoding utf8 release-notes.md
+          gh release create "$env:RELEASE_TAG" "$env:ZIP_NAME" `
+            --title "Game Enhancer for Windows $env:RELEASE_TAG (Portable)" `
+            --notes-file release-notes.md
