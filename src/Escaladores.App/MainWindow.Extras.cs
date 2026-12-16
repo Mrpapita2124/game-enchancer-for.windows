@@ -36,12 +36,10 @@ public partial class MainWindow
         MakoScalingTypeComboBox.ItemsSource = new[] { "LS1", "FSR", "NIS", "SGSR" };
 
         OptiMfgMultiplierComboBox.Items.Clear();
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "Automático (×2 / del juego)", Tag = "auto" });
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×2 (1 fotograma generado)", Tag = "1" });
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×3 (2 fotogramas generados — MFG)", Tag = "2" });
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×4 (3 fotogramas generados — MFG)", Tag = "3" });
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×5 (4 fotogramas generados — MFG)", Tag = "4" });
-        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×6 (5 fotogramas generados — MFG)", Tag = "5" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "Nativo del juego (reemplaza FG sin MFG de OptiScaler)", Tag = "auto" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×2 (forzar 1 fotograma generado)", Tag = "1" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×3 (MFG — requiere XeFG / DLSS Enabler / RTX 50)", Tag = "2" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×4 (MFG — requiere XeFG / DLSS Enabler / RTX 50)", Tag = "3" });
         OptiMfgMultiplierComboBox.SelectedIndex = 0;
     }
 
@@ -473,7 +471,15 @@ public partial class MainWindow
     private async Task<bool> ApplyOptiMfgIniAsync(string appId, string interpValue)
     {
         var anyOk = false;
-        foreach (var key in new[] { "DLSSG.InterpolationCount", "DLSSG.OverrideInterpolationCount", "FlipMeter.InterpolationCount" })
+        var keys = new[]
+        {
+            "DLSSG.InterpolationCount",
+            "DLSSG.OverrideInterpolationCount",
+            "FlipMeter.InterpolationCount",
+            "XeFG.InterpolationCount",
+            "XeFG.OverrideInterpolationCount",
+        };
+        foreach (var key in keys)
         {
             var r = await runtime.SendAsync(UpscalersRequest.SetIni(appId, key, interpValue, Experimental));
             if (r.Status == UpscalersResponseStatus.Ok) anyOk = true;
@@ -586,7 +592,15 @@ public partial class MainWindow
         var turningOffInstalledOptiFg = tag == "off" && optiInstalled && detail?.Install?.FrameGen == true;
 
         OptiFgSubPanel.Visibility = isOpti || turningOffInstalledOptiFg ? Visibility.Visible : Visibility.Collapsed;
+        var selectedOptiRoute = isOpti ? tag.Substring(5) : string.Empty;
+        // ANR only performs 2x native-toggle FG (no 3x/4x MFG); show clear note and allow switching back to Native Game mode if MFG was set.
         OptiMfgPanel.Visibility = isOpti && optiInstalled && !NeedsFgAddonReinstall() ? Visibility.Visible : Visibility.Collapsed;
+        if (OptiMfgNoteText is not null)
+        {
+            OptiMfgNoteText.Text = selectedOptiRoute == "anr"
+                ? "Nota: ANR reemplaza el DLSS FG del juego con generación normal (×2) controlada por el juego; no soporta MFG ×3/×4. Déjalo en «Nativo del juego» (para ×3–×6 en AMD usa Lossless Scaling)."
+                : "«Nativo del juego» reemplaza el FG sin forzar multigeneración (el juego controla el FG). La multigeneración ×3/×4 en OptiScaler solo funciona con XeFG, DLSS Enabler o RTX 50; en GPUs AMD usa Lossless Scaling para ×3–×6.";
+        }
         if (turningOffInstalledOptiFg)
         {
             OptiFgHintText.Text = "Pulsa Aplicar para desactivar la Generación de frames en el OptiScaler instalado.";

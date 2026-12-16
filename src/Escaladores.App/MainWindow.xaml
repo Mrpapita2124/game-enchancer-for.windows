@@ -44,7 +44,7 @@
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
                     <Button x:Name="AppVersionButton"
-                            Content="v1.0.5"
+                            Content="v1.0.6"
                             ToolTip="Comprobar actualizaciones en GitHub"
                             Style="{StaticResource ChipButtonStyle}"
                             FontSize="11"
@@ -699,13 +699,14 @@
                                 <!-- OptiScaler Frame Generation Controls (Game DLSS-G bridge, OptiFG, ANR, Helix FG + MFG Multiplier) -->
                                 <StackPanel x:Name="OptiFgSubPanel" Visibility="Collapsed" Margin="0,2,0,0">
                                     <StackPanel x:Name="OptiMfgPanel" Margin="0,0,0,8" Visibility="Collapsed">
-                                        <TextBlock Text="Multiplicador de fotogramas (MFG en OptiScaler)"
+                                        <TextBlock Text="Modo / Multiplicador de fotogramas (OptiScaler)"
                                                    FontSize="12"
                                                    Foreground="{StaticResource TextSecondaryBrush}"
                                                    Margin="0,0,0,4"/>
                                         <ComboBox x:Name="OptiMfgMultiplierComboBox"
                                                   SelectionChanged="OptiMfgMultiplierComboBox_SelectionChanged"/>
-                                        <TextBlock Text="La multigeneración (×3–×6) requiere un proveedor compatible (ANR / Helix FG / DLSS Enabler)."
+                                        <TextBlock x:Name="OptiMfgNoteText"
+                                                   Text="«Nativo del juego» reemplaza el FG sin forzar multigeneración (el juego controla el FG). La multigeneración ×3/×4 en OptiScaler solo funciona con XeFG, DLSS Enabler o RTX 50; en GPUs AMD usa Lossless Scaling para ×3–×6."
                                                    FontSize="11"
                                                    Foreground="{StaticResource TextMutedBrush}"
                                                    TextWrapping="Wrap"
