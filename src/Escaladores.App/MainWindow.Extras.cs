@@ -313,7 +313,7 @@ public partial class MainWindow
                         {
                             "game" => "Juego (FSR FG / DLSS-G)",
                             "optiscaler" => "OptiFG (OptiScaler con HUDFix)",
-                            "anr" => "ANR (Desbloquea DLSS FG en el juego)",
+                            "anr" => "ANR (Desbloquea DLSS FG nativo ×2)",
                             _ => Localization.Get("UpscalersRoute_" + route),
                         };
                         UnifiedFgComboBox.Items.Add(new ComboBoxItem
@@ -323,13 +323,37 @@ public partial class MainWindow
                         });
                     }
                 }
+
+                if (optiInstalled)
+                {
+                    UnifiedFgComboBox.Items.Add(new ComboBoxItem
+                    {
+                        Content = "⚡ OptiScaler · XeFG / MFG (Incrustado — ×2 / ×3 / ×4 en AMD)",
+                        Tag = "xefg:opti",
+                    });
+                    UnifiedFgComboBox.Items.Add(new ComboBoxItem
+                    {
+                        Content = "⚡ OptiScaler · XeFG / MFG (Desde menú del juego — ×2 / ×3 / ×4)",
+                        Tag = "xefg:game",
+                    });
+                }
             }
 
             UnifiedFgComboBox.Items.Add(new ComboBoxItem { Content = "🦆 Lossless Scaling (LSFG)", Tag = "lsfg" });
 
+            var targetDir = ResolveOptiTargetDir(appId);
+            var xeState = optiInstalled && targetDir is not null ? runtime.XeFg.ReadXeFgIniState(targetDir) : (Active: false, FromGame: false, InterpCount: "auto");
+
             var currentTag = profile.LsfgEnabled
                 ? "lsfg"
-                : (frameGenOn && !string.IsNullOrEmpty(selectedRoute) ? "opti:" + selectedRoute : "off");
+                : xeState.Active
+                    ? (xeState.FromGame ? "xefg:game" : "xefg:opti")
+                    : (frameGenOn && !string.IsNullOrEmpty(selectedRoute) ? "opti:" + selectedRoute : "off");
+            if (xeState.Active)
+            {
+                loadedOptiMfg = xeState.InterpCount;
+                selectedOptiMfg = xeState.InterpCount;
+            }
             var idx = 0;
             for (var i = 0; i < UnifiedFgComboBox.Items.Count; i++)
             {
@@ -434,9 +458,12 @@ public partial class MainWindow
 
     private void SyncOptiMfgFromIni()
     {
+        var xefg = iniSchema?.FirstOrDefault(s => string.Equals(s.Name, "XeFG", StringComparison.OrdinalIgnoreCase));
+        var xefgRaw = xefg?.Keys.FirstOrDefault(k => string.Equals(k.Key, "InterpolationCount", StringComparison.OrdinalIgnoreCase))?.Value;
         var dlssg = iniSchema?.FirstOrDefault(s => string.Equals(s.Name, "DLSSG", StringComparison.OrdinalIgnoreCase));
-        var raw = dlssg?.Keys.FirstOrDefault(k => string.Equals(k.Key, "InterpolationCount", StringComparison.OrdinalIgnoreCase))?.Value;
-        var norm = raw is "1" or "2" or "3" or "4" or "5" ? raw : "auto";
+        var raw = xefgRaw is "1" or "2" or "3" ? xefgRaw
+            : dlssg?.Keys.FirstOrDefault(k => string.Equals(k.Key, "InterpolationCount", StringComparison.OrdinalIgnoreCase))?.Value;
+        var norm = raw is "1" or "2" or "3" ? raw : "auto";
         loadedOptiMfg = norm;
         selectedOptiMfg = norm;
 
@@ -583,29 +610,119 @@ public partial class MainWindow
         UpdateActionState();
     }
 
+    private string? ResolveOptiTargetDir(string appId)
+    {
+        var steamApp = runtime.FindSteamGame(appId);
+        if (steamApp is null || string.IsNullOrEmpty(detail?.Exe)) return null;
+        var fullExe = Path.Combine(steamApp.Root, detail.Exe.Replace('/', Path.DirectorySeparatorChar));
+        return Path.GetDirectoryName(fullExe);
+    }
+
+    private async Task ApplyXeFgMfgAsync(string appId, bool fromGameMenu)
+    {
+        if (detail is null || settingsBusy || jobRunning) return;
+        var targetDir = ResolveOptiTargetDir(appId);
+        if (string.IsNullOrEmpty(targetDir))
+        {
+            ShowResult("No se pudo localizar la carpeta del ejecutable del juego.", false);
+            return;
+        }
+
+        settingsBusy = true;
+        RenderSettings();
+        try
+        {
+            var progress = new Progress<string>(msg =>
+            {
+                OptiFgHintText.Text = msg;
+                ShowResult(msg, true);
+            });
+            await runtime.XeFg.EnsureInstalledInAsync(targetDir, progress);
+
+            // Pick best game FG input when controlled from game menu
+            var hasDlssg = detail.Inputs.Any(i => string.Equals(i.Kind, "dlssg", StringComparison.OrdinalIgnoreCase));
+            var hasFsrFg = detail.Inputs.Any(i => string.Equals(i.Kind, "fsr31", StringComparison.OrdinalIgnoreCase));
+            var gameInput = detail.Install?.Anr == true ? "nvngxfg"
+                : hasDlssg ? "dlssg"
+                : hasFsrFg ? "fsrfg"
+                : "upscaler";
+
+            var interp = selectedOptiMfg is "1" or "2" or "3" ? selectedOptiMfg : "2";
+            selectedOptiMfg = interp;
+            loadedOptiMfg = interp;
+            runtime.XeFg.ApplyXeFgIni(targetDir, fromGameMenu, gameInput, interp);
+
+            iniSchema = null;
+            await LoadIniAsync();
+            var multLabel = interp switch { "2" => "×3", "3" => "×4", _ => "×2" };
+            ShowResult($"✓ XeFG MFG ({multLabel}) instalado y configurado con Intel XeSS 3 (libxess_fg.dll + libxell.dll).", true);
+        }
+        catch (Exception ex)
+        {
+            ShowResult($"Error al configurar XeFG MFG: {ex.Message}", false);
+        }
+        finally
+        {
+            settingsBusy = false;
+            UpdateActionState();
+            RenderSettings();
+            UpdateUnifiedFgVisibility();
+        }
+    }
+
     private void UpdateUnifiedFgVisibility()
     {
         var tag = CurrentUnifiedFgTag();
         var isOpti = tag.StartsWith("opti:", StringComparison.Ordinal);
+        var isXeFg = tag.StartsWith("xefg:", StringComparison.Ordinal);
         var isLsfg = tag == "lsfg";
         var optiInstalled = detail?.Install is { Status: UpscalerGameStates.Installed, Engine: "optiscaler" };
         var turningOffInstalledOptiFg = tag == "off" && optiInstalled && detail?.Install?.FrameGen == true;
 
-        OptiFgSubPanel.Visibility = isOpti || turningOffInstalledOptiFg ? Visibility.Visible : Visibility.Collapsed;
+        OptiFgSubPanel.Visibility = isOpti || isXeFg || turningOffInstalledOptiFg ? Visibility.Visible : Visibility.Collapsed;
         var selectedOptiRoute = isOpti ? tag.Substring(5) : string.Empty;
-        // ANR only performs 2x native-toggle FG (no 3x/4x MFG); show clear note and allow switching back to Native Game mode if MFG was set.
-        OptiMfgPanel.Visibility = isOpti && optiInstalled && !NeedsFgAddonReinstall() ? Visibility.Visible : Visibility.Collapsed;
+        OptiMfgPanel.Visibility = (isOpti || isXeFg) && optiInstalled && !NeedsFgAddonReinstall() ? Visibility.Visible : Visibility.Collapsed;
         if (OptiMfgNoteText is not null)
         {
-            OptiMfgNoteText.Text = selectedOptiRoute == "anr"
-                ? "Nota: ANR reemplaza el DLSS FG del juego con generación normal (×2) controlada por el juego; no soporta MFG ×3/×4. Déjalo en «Nativo del juego» (para ×3–×6 en AMD usa Lossless Scaling)."
-                : "«Nativo del juego» reemplaza el FG sin forzar multigeneración (el juego controla el FG). La multigeneración ×3/×4 en OptiScaler solo funciona con XeFG, DLSS Enabler o RTX 50; en GPUs AMD usa Lossless Scaling para ×3–×6.";
+            OptiMfgNoteText.Text = isXeFg
+                ? "Intel XeSS 3 (XeFG) funciona en GPUs AMD, Intel y NVIDIA con multigeneración real ×2 / ×3 / ×4. Al pulsar el botón se descargan e instalan automáticamente libxess_fg.dll y libxell.dll."
+                : selectedOptiRoute == "anr"
+                    ? "Nota: ANR reemplaza el DLSS FG del juego con generación normal (×2) controlada por el juego; no soporta MFG ×3/×4. Para MFG ×3/×4 en AMD dentro de OptiScaler, elige «XeFG / MFG» arriba."
+                    : "«Nativo del juego» reemplaza el FG sin forzar multigeneración (el juego controla el FG). Para MFG ×3/×4 en AMD dentro de OptiScaler, elige «XeFG / MFG» arriba.";
         }
         if (turningOffInstalledOptiFg)
         {
             OptiFgHintText.Text = "Pulsa Aplicar para desactivar la Generación de frames en el OptiScaler instalado.";
             ApplyOptiFgButton.Content = "Desactivar Generación de frames en OptiScaler";
             ApplyOptiFgButton.Visibility = Visibility.Visible;
+        }
+        else if (isXeFg)
+        {
+            var targetDir = selectedAppId is not null ? ResolveOptiTargetDir(selectedAppId) : null;
+            var hasDlls = targetDir is not null && runtime.XeFg.IsInstalledIn(targetDir);
+            var xeState = targetDir is not null ? runtime.XeFg.ReadXeFgIniState(targetDir) : (Active: false, FromGame: false, InterpCount: "auto");
+            var wantFromGame = tag == "xefg:game";
+            var wantInterp = selectedOptiMfg is "1" or "2" or "3" ? selectedOptiMfg : "2";
+            var alreadyXeActive = hasDlls && xeState.Active && xeState.FromGame == wantFromGame && xeState.InterpCount == wantInterp;
+
+            if (alreadyXeActive)
+            {
+                var multLabel = wantInterp switch { "2" => "×3", "3" => "×4", _ => "×2" };
+                OptiFgHintText.Text = wantFromGame
+                    ? $"✓ XeFG MFG ({multLabel}) activo y controlado desde el menú del juego (libxess_fg.dll instalado)."
+                    : $"✓ XeFG MFG ({multLabel}) activo e incrustado desde OptiScaler (pulsa Insert en el juego para ajustar).";
+                ApplyOptiFgButton.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                OptiFgHintText.Text = hasDlls
+                    ? "Pulsa el botón para aplicar XeFG MFG y el multiplicador seleccionado en OptiScaler.ini."
+                    : "Al pulsar el botón se descargará Intel XeSS 3.0.2 (libxess_fg.dll + libxell.dll) y se activará XeFG MFG automáticamente.";
+                ApplyOptiFgButton.Content = hasDlls
+                    ? "Aplicar XeFG MFG en OptiScaler"
+                    : "Instalar Intel XeSS 3 (XeFG MFG) y aplicar";
+                ApplyOptiFgButton.Visibility = Visibility.Visible;
+            }
         }
         else if (isOpti)
         {

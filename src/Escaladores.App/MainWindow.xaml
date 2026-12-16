@@ -44,7 +44,7 @@
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
                     <Button x:Name="AppVersionButton"
-                            Content="v1.0.6"
+                            Content="v1.0.7"
                             ToolTip="Comprobar actualizaciones en GitHub"
                             Style="{StaticResource ChipButtonStyle}"
                             FontSize="11"

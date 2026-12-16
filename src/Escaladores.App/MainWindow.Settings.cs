@@ -90,7 +90,8 @@ public partial class MainWindow
 
         var needsAddonReinstall = NeedsFgAddonReinstall();
         var mfgChanged = OptiMfgChanged();
-        ApplyOptiFgButton.IsEnabled = idle && configurable && (needsAddonReinstall || SettingsChanged(install!) || mfgChanged);
+        var isXeFg = CurrentUnifiedFgTag().StartsWith("xefg:", StringComparison.Ordinal);
+        ApplyOptiFgButton.IsEnabled = idle && configurable && (isXeFg || needsAddonReinstall || SettingsChanged(install!) || mfgChanged);
 
         ImageCard.Visibility = !spatialMode && image?.Supported == true ? Visibility.Visible : Visibility.Collapsed;
         var hasSharpness = image?.Sharpness is not null;
@@ -130,6 +131,15 @@ public partial class MainWindow
     private async void ApplySettingsButton_Click(object sender, RoutedEventArgs e)
     {
         if (detail?.Install is not { } install || selectedAppId is not { } appId || settingsBusy) return;
+
+        // If the user picked XeFG / MFG (Intel XeSS 3 DLLs: libxess_fg.dll + libxell.dll),
+        // download/cache them automatically and configure OptiScaler.ini for real x2/x3/x4 MFG on AMD/Intel/NVIDIA!
+        var fgTag = CurrentUnifiedFgTag();
+        if (fgTag.StartsWith("xefg:", StringComparison.Ordinal))
+        {
+            await ApplyXeFgMfgAsync(appId, fromGameMenu: fgTag == "xefg:game");
+            return;
+        }
 
         // If the user picked ANR or Helix FG on an already-installed OptiScaler that lacks that addon,
         // automatically uninstall and reinstall with the addon in one click!
