@@ -11,6 +11,8 @@ public partial class MainWindow
     private string? selectedRoute;
     private (bool On, double Value)? loadedSharpness;
     private string? loadedInt8;
+    private string loadedOptiMfg = "auto";
+    private string selectedOptiMfg = "auto";
     private bool frameGenOn;
     private bool settingsBusy;
 
@@ -35,7 +37,10 @@ public partial class MainWindow
 
         ShowImage(response.Status == UpscalersResponseStatus.Ok ? response.Image : null);
         RenderSettings();
-        if (advancedOpen) await LoadIniAsync();
+        if (OptiScalerInstalled)
+        {
+            await LoadIniAsync();
+        }
     }
 
     private void ShowImage(UpscalerImageSettings? settings)
@@ -68,7 +73,9 @@ public partial class MainWindow
         if (generation != selectionGeneration || appId != selectedAppId) return;
 
         iniSchema = response.Status == UpscalersResponseStatus.Ok ? response.Ini : null;
+        SyncOptiMfgFromIni();
         RenderSettings();
+        UpdateUnifiedFgVisibility();
     }
 
     private void RenderSettings()
@@ -82,7 +89,8 @@ public partial class MainWindow
         ApplyQualityButton.IsEnabled = idle && qualityChanged;
 
         var needsAddonReinstall = NeedsFgAddonReinstall();
-        ApplyOptiFgButton.IsEnabled = idle && configurable && (needsAddonReinstall || SettingsChanged(install!));
+        var mfgChanged = OptiMfgChanged();
+        ApplyOptiFgButton.IsEnabled = idle && configurable && (needsAddonReinstall || SettingsChanged(install!) || mfgChanged);
 
         ImageCard.Visibility = !spatialMode && image?.Supported == true ? Visibility.Visible : Visibility.Collapsed;
         var hasSharpness = image?.Sharpness is not null;
@@ -133,34 +141,55 @@ public partial class MainWindow
 
         settingsBusy = true;
         RenderSettings();
-        var response = await runtime.SendAsync(UpscalersRequest.Configure(
-            appId,
-            ChosenQuality(install),
-            install.Sharpness,
-            install.Engine == "optiscaler" && frameGenOn,
-            frameGenOn ? selectedRoute : install.FrameGenRoute,
-            install.Model,
-            Experimental));
+        var didConfigure = SettingsChanged(install);
+        UpscalersResponse? response = null;
+        if (didConfigure)
+        {
+            response = await runtime.SendAsync(UpscalersRequest.Configure(
+                appId,
+                ChosenQuality(install),
+                install.Sharpness,
+                install.Engine == "optiscaler" && frameGenOn,
+                frameGenOn ? selectedRoute : install.FrameGenRoute,
+                install.Model,
+                Experimental));
+        }
+
+        var mfgApplied = false;
+        if (install.Engine == "optiscaler" && frameGenOn && OptiMfgChanged()
+            && (response is null || response.Status == UpscalersResponseStatus.Ok))
+        {
+            mfgApplied = await ApplyOptiMfgIniAsync(appId, selectedOptiMfg);
+        }
+
         settingsBusy = false;
         UpdateActionState();
         if (appId != selectedAppId) return;
 
-        if (response.Status == UpscalersResponseStatus.Ok && response.Options is { } options)
+        if (response is not null)
         {
-            install.Quality = options.Quality;
-            useGameQuality = options.Quality is null;
-            selectedQuality = options.Quality is { } saved && Qualities.Contains(saved) ? saved : string.Empty;
-            if (selectedQuality.Length > 0) lastPanelQuality = selectedQuality;
-            install.FrameGen = options.FrameGen == "on" ? true : null;
-            install.FrameGenRoute = options.FrameGenRoute;
-            ShowResult(Localization.Get(options.Live == false ? "UpscalersAppliedNextLaunch" : "UpscalersApplied"), true);
+            if (response.Status == UpscalersResponseStatus.Ok && response.Options is { } options)
+            {
+                install.Quality = options.Quality;
+                useGameQuality = options.Quality is null;
+                selectedQuality = options.Quality is { } saved && Qualities.Contains(saved) ? saved : string.Empty;
+                if (selectedQuality.Length > 0) lastPanelQuality = selectedQuality;
+                install.FrameGen = options.FrameGen == "on" ? true : null;
+                install.FrameGenRoute = options.FrameGenRoute;
+                ShowResult(Localization.Get(options.Live == false ? "UpscalersAppliedNextLaunch" : "UpscalersApplied"), true);
+            }
+            else
+            {
+                ShowResult(Localization.ErrorMessage(response.ErrorCode), false);
+            }
         }
-        else
+        else if (mfgApplied)
         {
-            ShowResult(Localization.ErrorMessage(response.ErrorCode), false);
+            ShowResult(Localization.Get("UpscalersApplied"), true);
         }
 
         RenderSettings();
+        UpdateUnifiedFgVisibility();
     }
 
     private async void ImageApplyButton_Click(object sender, RoutedEventArgs e)

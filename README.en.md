@@ -36,7 +36,7 @@ This app extracts **only the Upscalers module** and adapts it into a standalone 
   - **HelixSR** (with INT8 mode and sharpness controls).
   - **Mako / Spatial Scaling** adapted for Windows via Lossless Scaling (`LS1`, `FSR`, `NIS`, `SGSR`, scale factor, and sharpness).
 - **Frame Generation (OptiScaler + Lossless Scaling)**:
-  - **OptiScaler Frame Generation**: in-game bridge (**DLSS-G → FSR FG** so you can toggle frame generation inside the game by spoofing DLSS with FSR), **OptiFG** (with HUDFix), **ANR** (Multi-FG / replacement), and **Helix FG** — configurable before install or live without reinstalling.
+  - **OptiScaler Frame Generation & Multi-Frame Generation (MFG)**: in-game bridge (**DLSS-G → FSR FG**), **OptiFG** (with HUDFix), **ANR** (unlocks in-game DLSS FG with 1-click automatic reinstall), and **Helix FG**, plus a **frame multiplier selector (`×2`–`×6` / Auto)** written directly to `OptiScaler.ini`.
   - **Lossless Scaling (LSFG)**: LSFG 3.0 / 2.3 / 1.1, Fixed or Adaptive mode, `×2`–`×6` multiplier, target FPS, Flow Scale presets & manual slider, HDR, and Auto-Scale, synced directly with `%LocalAppData%\Lossless Scaling\Settings.xml`.
   - One-click top-bar buttons **`Configure Lossless`** (Windows startup, Performance mode, hide FPS) and **`Disable Lossless`** (remove from Windows startup & stop background process).
 - **Automatic GitHub Updates**: checks GitHub Releases on startup and automatically downloads, applies, and relaunches newer portable versions.

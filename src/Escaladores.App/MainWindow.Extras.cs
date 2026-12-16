@@ -34,6 +34,15 @@ public partial class MainWindow
             "Manual",
         };
         MakoScalingTypeComboBox.ItemsSource = new[] { "LS1", "FSR", "NIS", "SGSR" };
+
+        OptiMfgMultiplierComboBox.Items.Clear();
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "Automático (×2 / del juego)", Tag = "auto" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×2 (1 fotograma generado)", Tag = "1" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×3 (2 fotogramas generados — MFG)", Tag = "2" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×4 (3 fotogramas generados — MFG)", Tag = "3" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×5 (4 fotogramas generados — MFG)", Tag = "4" });
+        OptiMfgMultiplierComboBox.Items.Add(new ComboBoxItem { Content = "×6 (5 fotogramas generados — MFG)", Tag = "5" });
+        OptiMfgMultiplierComboBox.SelectedIndex = 0;
     }
 
     // ---- OptiScaler Release Channel ----
@@ -422,6 +431,63 @@ public partial class MainWindow
         RenderSettings();
     }
 
+    private bool OptiMfgChanged() =>
+        !string.Equals(selectedOptiMfg, loadedOptiMfg, StringComparison.OrdinalIgnoreCase);
+
+    private void SyncOptiMfgFromIni()
+    {
+        var dlssg = iniSchema?.FirstOrDefault(s => string.Equals(s.Name, "DLSSG", StringComparison.OrdinalIgnoreCase));
+        var raw = dlssg?.Keys.FirstOrDefault(k => string.Equals(k.Key, "InterpolationCount", StringComparison.OrdinalIgnoreCase))?.Value;
+        var norm = raw is "1" or "2" or "3" or "4" or "5" ? raw : "auto";
+        loadedOptiMfg = norm;
+        selectedOptiMfg = norm;
+
+        loadingLsfgUi = true;
+        try
+        {
+            var idx = 0;
+            for (var i = 0; i < OptiMfgMultiplierComboBox.Items.Count; i++)
+            {
+                if (OptiMfgMultiplierComboBox.Items[i] is ComboBoxItem ci && Equals(ci.Tag, norm))
+                {
+                    idx = i;
+                    break;
+                }
+            }
+            OptiMfgMultiplierComboBox.SelectedIndex = idx;
+        }
+        finally
+        {
+            loadingLsfgUi = false;
+        }
+    }
+
+    private void OptiMfgMultiplierComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (loadingLsfgUi) return;
+        selectedOptiMfg = (OptiMfgMultiplierComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "auto";
+        UpdateUnifiedFgVisibility();
+        RenderSettings();
+    }
+
+    private async Task<bool> ApplyOptiMfgIniAsync(string appId, string interpValue)
+    {
+        var anyOk = false;
+        foreach (var key in new[] { "DLSSG.InterpolationCount", "DLSSG.OverrideInterpolationCount", "FlipMeter.InterpolationCount" })
+        {
+            var r = await runtime.SendAsync(UpscalersRequest.SetIni(appId, key, interpValue, Experimental));
+            if (r.Status == UpscalersResponseStatus.Ok) anyOk = true;
+        }
+
+        if (anyOk)
+        {
+            loadedOptiMfg = interpValue;
+            iniSchema = null;
+            await LoadIniAsync();
+        }
+        return anyOk;
+    }
+
     private bool NeedsFgAddonReinstall()
     {
         var install = detail?.Install;
@@ -520,6 +586,7 @@ public partial class MainWindow
         var turningOffInstalledOptiFg = tag == "off" && optiInstalled && detail?.Install?.FrameGen == true;
 
         OptiFgSubPanel.Visibility = isOpti || turningOffInstalledOptiFg ? Visibility.Visible : Visibility.Collapsed;
+        OptiMfgPanel.Visibility = isOpti && optiInstalled && !NeedsFgAddonReinstall() ? Visibility.Visible : Visibility.Collapsed;
         if (turningOffInstalledOptiFg)
         {
             OptiFgHintText.Text = "Pulsa Aplicar para desactivar la Generación de frames en el OptiScaler instalado.";
@@ -531,6 +598,7 @@ public partial class MainWindow
             var route = tag.Substring(5);
             var alreadyActive = optiInstalled && detail?.Install?.FrameGen == true
                 && string.Equals(detail.Install.FrameGenRoute, route, StringComparison.Ordinal);
+            var mfgDirty = OptiMfgChanged();
             if (NeedsFgAddonReinstall())
             {
                 var addonLabel = route == "anr" ? "ANR (Apex Neural Rendering FG)" : "Helix FG";
@@ -538,7 +606,7 @@ public partial class MainWindow
                 ApplyOptiFgButton.Content = $"Instalar OptiScaler + {(route == "anr" ? "ANR" : "Helix FG")} automáticamente";
                 ApplyOptiFgButton.Visibility = Visibility.Visible;
             }
-            else if (alreadyActive)
+            else if (alreadyActive && !mfgDirty)
             {
                 OptiFgHintText.Text = route == "anr"
                     ? "✓ ANR activo: en el menú del juego elige DLSS y activa Generación de fotogramas."
@@ -550,9 +618,13 @@ public partial class MainWindow
             else
             {
                 OptiFgHintText.Text = optiInstalled
-                    ? "Pulsa Aplicar para activar esta ruta de Generación de frames en el OptiScaler instalado (sin reinstalar)."
+                    ? (mfgDirty && alreadyActive
+                        ? "Pulsa Aplicar para guardar el nuevo multiplicador de fotogramas (MFG) en OptiScaler.ini."
+                        : "Pulsa Aplicar para activar esta ruta de Generación de frames en el OptiScaler instalado (sin reinstalar).")
                     : "Esta ruta de Generación de frames se activará automáticamente al instalar OptiScaler.";
-                ApplyOptiFgButton.Content = "Aplicar Generación de frames en OptiScaler";
+                ApplyOptiFgButton.Content = mfgDirty && alreadyActive
+                    ? "Guardar multiplicador MFG en OptiScaler"
+                    : "Aplicar Generación de frames en OptiScaler";
                 ApplyOptiFgButton.Visibility = optiInstalled ? Visibility.Visible : Visibility.Collapsed;
             }
         }
