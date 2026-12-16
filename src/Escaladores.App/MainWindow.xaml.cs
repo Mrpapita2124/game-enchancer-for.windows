@@ -64,8 +64,8 @@ public partial class MainWindow : Window
         Loaded += async (_, _) =>
         {
             var ver = typeof(MainWindow).Assembly.GetName().Version;
-            if (ver is not null) AppVersionText.Text = $"v{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
-            _ = CheckAndAutoUpdateAsync();
+            if (ver is not null) AppVersionButton.Content = $"v{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
+            _ = CheckAndAutoUpdateAsync(manual: false);
             await RefreshAsync(reloadGame: true);
         };
         Closed += (_, _) =>

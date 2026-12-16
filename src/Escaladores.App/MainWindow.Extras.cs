@@ -680,13 +680,33 @@ public partial class MainWindow
         ShowAppDialog("Desactivar Lossless Scaling", msg, isSuccess: ok);
     }
 
-    private async Task CheckAndAutoUpdateAsync()
+    private async void AppVersionButton_Click(object sender, RoutedEventArgs e)
+    {
+        await CheckAndAutoUpdateAsync(manual: true);
+    }
+
+    private async Task CheckAndAutoUpdateAsync(bool manual = false)
     {
         try
         {
-            var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 1);
+            if (manual)
+            {
+                UpdateBannerBorder.Visibility = Visibility.Visible;
+                UpdateBannerText.Text = "Comprobando actualizaciones en GitHub...";
+            }
+
+            var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 5);
             var update = await runtime.Updater.CheckForUpdateAsync(current);
-            if (update is null) return;
+            if (update is null)
+            {
+                if (manual)
+                {
+                    UpdateBannerText.Text = $"✓ Ya tienes la última versión (v{current.Major}.{current.Minor}.{Math.Max(0, current.Build)}).";
+                    await Task.Delay(3000);
+                    UpdateBannerBorder.Visibility = Visibility.Collapsed;
+                }
+                return;
+            }
 
             UpdateBannerBorder.Visibility = Visibility.Visible;
             UpdateBannerText.Text = $"Nueva versión {update.TagName} encontrada. Descargando actualización automáticamente...";
@@ -696,16 +716,20 @@ public partial class MainWindow
             if (applied)
             {
                 await Task.Delay(500);
-                Close();
+                System.Windows.Application.Current.Shutdown();
             }
             else
             {
                 UpdateBannerText.Text = $"Nueva versión {update.TagName} disponible en GitHub (no se pudo aplicar automáticamente).";
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Keep app running normally if offline or GitHub rate-limited
+            if (manual)
+            {
+                UpdateBannerBorder.Visibility = Visibility.Visible;
+                UpdateBannerText.Text = $"No se pudo comprobar actualizaciones: {ex.Message}";
+            }
         }
     }
 

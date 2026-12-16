@@ -7,7 +7,7 @@
     <RootNamespace>Escaladores.App</RootNamespace>
     <AssemblyName>Escaladores</AssemblyName>
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
     <Product>Escaladores</Product>
     <Description>Aplicación de escritorio para gestionar escaladores (OptiScaler, FSR, XeSS, HelixSR y Frame Generation) en juegos de Steam en Windows.</Description>
   </PropertyGroup>
