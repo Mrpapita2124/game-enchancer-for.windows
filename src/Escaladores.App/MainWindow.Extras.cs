@@ -391,6 +391,41 @@ public partial class MainWindow
         ShowAppDialog("Configurar Lossless Scaling", msg, isSuccess: ok);
     }
 
+    private void DisableLosslessButton_Click(object sender, RoutedEventArgs e)
+    {
+        var ok = runtime.Lossless.DisableWindowsStartup(out var msg);
+        ShowAppDialog("Desactivar Lossless Scaling", msg, isSuccess: ok);
+    }
+
+    private async Task CheckAndAutoUpdateAsync()
+    {
+        try
+        {
+            var current = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 1);
+            var update = await runtime.Updater.CheckForUpdateAsync(current);
+            if (update is null) return;
+
+            UpdateBannerBorder.Visibility = Visibility.Visible;
+            UpdateBannerText.Text = $"Nueva versión {update.TagName} encontrada. Descargando actualización automáticamente...";
+
+            var progress = new Progress<string>(status => UpdateBannerText.Text = status);
+            var applied = await runtime.Updater.DownloadAndApplyUpdateAsync(update, progress);
+            if (applied)
+            {
+                await Task.Delay(500);
+                Close();
+            }
+            else
+            {
+                UpdateBannerText.Text = $"Nueva versión {update.TagName} disponible en GitHub (no se pudo aplicar automáticamente).";
+            }
+        }
+        catch
+        {
+            // Keep app running normally if offline or GitHub rate-limited
+        }
+    }
+
     private void ShowAppDialog(string title, string body, bool isSuccess)
     {
         AppDialogTitleText.Text = title;

@@ -61,7 +61,13 @@ public partial class MainWindow : Window
         SetupTrayIcon();
 
         pollTimer.Tick += PollTimer_Tick;
-        Loaded += async (_, _) => await RefreshAsync(reloadGame: true);
+        Loaded += async (_, _) =>
+        {
+            var ver = typeof(MainWindow).Assembly.GetName().Version;
+            if (ver is not null) AppVersionText.Text = $"v{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
+            _ = CheckAndAutoUpdateAsync();
+            await RefreshAsync(reloadGame: true);
+        };
         Closed += (_, _) =>
         {
             pollTimer.Stop();

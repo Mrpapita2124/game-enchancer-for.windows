@@ -13,6 +13,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -42,6 +43,12 @@
                                FontSize="16"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
+                    <TextBlock x:Name="AppVersionText"
+                               Text="v1.0.1"
+                               FontSize="11"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center"
+                               Margin="6,2,0,0"/>
                     <Border Background="{StaticResource BgElevatedBrush}"
                             CornerRadius="5"
                             Padding="8,3"
@@ -62,6 +69,12 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Margin="0,0,8,0"
                             Click="ConfigureLosslessButton_Click"/>
+                    <Button x:Name="DisableLosslessButton"
+                            Content="Desactivar Lossless"
+                            ToolTip="Quitar Lossless Scaling del inicio automático de Windows y detenerlo en segundo plano"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="DisableLosslessButton_Click"/>
                     <Button x:Name="RefreshButton"
                             Content="↻ Actualizar"
                             Style="{StaticResource SecondaryButtonStyle}"
@@ -76,8 +89,31 @@
             </Grid>
         </Border>
 
+        <!-- Auto-Update Banner -->
+        <Border x:Name="UpdateBannerBorder"
+                Grid.Row="1"
+                Background="{StaticResource AccentBgBrush}"
+                BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,8"
+                Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="⬇"
+                           FontSize="14"
+                           Foreground="{StaticResource AccentBrush}"
+                           Margin="0,0,8,0"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="UpdateBannerText"
+                           Text="Comprobando actualizaciones..."
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
         <!-- Master-Detail Layout -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="340" MinWidth="280"/>
                 <ColumnDefinition Width="*"/>
@@ -804,7 +840,7 @@
 
         <!-- Custom Dark In-App Modal Overlay (replaces Win32 MessageBox) -->
         <Grid x:Name="AppDialogOverlay"
-              Grid.RowSpan="2"
+              Grid.RowSpan="3"
               Background="#AA070A0F"
               Visibility="Collapsed"
               MouseLeftButtonDown="AppDialogBackdrop_MouseDown">

@@ -106,6 +106,56 @@ public sealed class LosslessScalingService
         return TrySyncToLosslessXml(gameName, exeRelativePath, gameRoot, profile, anyActive, out syncMessage);
     }
 
+    public bool DisableWindowsStartup(out string message)
+    {
+        var status = GetStatus();
+        var xmlPath = status.SettingsXmlPath;
+
+        try
+        {
+            StopLosslessScaling();
+
+            if (!string.IsNullOrEmpty(xmlPath) && File.Exists(xmlPath))
+            {
+                var backupPath = xmlPath + ".escaladores.bak";
+                if (!File.Exists(backupPath))
+                {
+                    File.Copy(xmlPath, backupPath, overwrite: false);
+                }
+
+                var doc = XDocument.Load(xmlPath);
+                var root = doc.Root;
+                if (root is not null)
+                {
+                    SetElement(root, "StartAtWindowsStartup", "false");
+                    WriteXmlAtomic(doc, xmlPath);
+                }
+            }
+
+            try
+            {
+                using var runKey = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+                if (runKey?.GetValue("Lossless Scaling") is not null)
+                {
+                    runKey.DeleteValue("Lossless Scaling", throwOnMissingValue: false);
+                }
+            }
+            catch
+            {
+            }
+
+            message = "Lossless Scaling desactivado del inicio de Windows:\n\n"
+                + "• Iniciar con Windows: Desactivado\n"
+                + "• Proceso en segundo plano: Detenido";
+            return true;
+        }
+        catch (Exception ex)
+        {
+            message = $"No se pudo desactivar el inicio automático de Lossless Scaling: {ex.Message}";
+            return false;
+        }
+    }
+
     public bool ConfigureRecommendedDefaults(out string message)
     {
         var status = GetStatus();
