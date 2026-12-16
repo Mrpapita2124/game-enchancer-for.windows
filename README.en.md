@@ -35,10 +35,11 @@ This app extracts **only the Upscalers module** and adapts it into a standalone 
   - **DLL Mode** (direct FSR / XeSS library replacement).
   - **HelixSR** (with INT8 mode and sharpness controls).
   - **Mako / Spatial Scaling** adapted for Windows via Lossless Scaling (`LS1`, `FSR`, `NIS`, `SGSR`, scale factor, and sharpness).
-- **Seamless Lossless Scaling (LSFG) Integration**:
-  - Dedicated **Lossless Scaling** Frame Generation controls (LSFG 3.0 / 2.3 / 1.1, Fixed or Adaptive mode, `×2`–`×6` multiplier, target FPS, Flow Scale presets & manual slider, HDR, and Auto-Scale).
-  - Direct synchronization with `%LocalAppData%\Lossless Scaling\Settings.xml` and silent background management.
-  - One-click **`Configure Lossless`** top-bar button to enable Windows startup, Performance mode, and hide the FPS counter.
+- **Frame Generation (OptiScaler + Lossless Scaling)**:
+  - **OptiScaler Frame Generation**: in-game bridge (**DLSS-G → FSR FG** so you can toggle frame generation inside the game by spoofing DLSS with FSR), **OptiFG** (with HUDFix), **ANR** (Multi-FG / replacement), and **Helix FG** — configurable before install or live without reinstalling.
+  - **Lossless Scaling (LSFG)**: LSFG 3.0 / 2.3 / 1.1, Fixed or Adaptive mode, `×2`–`×6` multiplier, target FPS, Flow Scale presets & manual slider, HDR, and Auto-Scale, synced directly with `%LocalAppData%\Lossless Scaling\Settings.xml`.
+  - One-click top-bar buttons **`Configure Lossless`** (Windows startup, Performance mode, hide FPS) and **`Disable Lossless`** (remove from Windows startup & stop background process).
+- **Automatic GitHub Updates**: checks GitHub Releases on startup and automatically downloads, applies, and relaunches newer portable versions.
 - **Eclipse Optimization Mods (Nexus Mods & Official Packs)**:
   - Built-in catalog for compatible games (*Silent Hill 2*, *Cyberpunk 2077*, *The Witcher 3*, *S.T.A.L.K.E.R. 2*, *Black Myth: Wukong*, *Clair Obscur: Expedition 33*, and more).
   - Supports `.zip`, `.7z`, and `.rar` archives with atomic reversible backups so original game files can always be restored.

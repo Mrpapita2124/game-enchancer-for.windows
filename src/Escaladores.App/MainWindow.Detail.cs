@@ -639,7 +639,9 @@ public partial class MainWindow
         var qualityArg = useGameQuality ? null : selectedQuality;
         var baseReq = detail!.InstallRequest(selectedBuild ?? string.Empty, qualityArg ?? string.Empty, selectedModel, Experimental, AntiCheatConfirmed(), selectedRoute);
         var isOpti = detail.Builds.FirstOrDefault(b => b.Id == selectedBuild) is { Engine: null or "optiscaler" };
-        if (!useGameQuality && (!isOpti || selectedOptiScalerRelease == "recommended")) return baseReq;
+        var fgEnabled = isOpti && frameGenOn;
+        var fgRouteArg = fgEnabled ? selectedRoute : baseReq.FrameGenRoute;
+        if (!useGameQuality && !fgEnabled && (!isOpti || selectedOptiScalerRelease == "recommended")) return baseReq;
 
         return UpscalersRequest.Install(
             baseReq.AppId!,
@@ -648,8 +650,8 @@ public partial class MainWindow
             baseReq.Model,
             Experimental,
             baseReq.Sharpness,
-            baseReq.FrameGen == true,
-            baseReq.FrameGenRoute,
+            fgEnabled || baseReq.FrameGen == true,
+            fgRouteArg,
             baseReq.ConfirmAntiCheat == true,
             isOpti && selectedOptiScalerRelease != "recommended" ? selectedOptiScalerRelease : null);
     }

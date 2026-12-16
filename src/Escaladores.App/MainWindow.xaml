@@ -44,7 +44,7 @@
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
                     <TextBlock x:Name="AppVersionText"
-                               Text="v1.0.1"
+                               Text="v1.0.2"
                                FontSize="11"
                                Foreground="{StaticResource TextMutedBrush}"
                                VerticalAlignment="Center"
@@ -688,10 +688,24 @@
                                             Click="LaunchLosslessButton_Click"/>
                                 </Grid>
 
-                                <!-- Frame Generation Picker: Off | Lossless Scaling -->
+                                <!-- Frame Generation Picker: Off | OptiScaler routes | Lossless Scaling -->
                                 <ComboBox x:Name="UnifiedFgComboBox"
                                           Margin="0,0,0,8"
                                           SelectionChanged="UnifiedFgComboBox_SelectionChanged"/>
+
+                                <!-- OptiScaler Frame Generation Controls (Game DLSS-G bridge, OptiFG, ANR, Helix FG) -->
+                                <StackPanel x:Name="OptiFgSubPanel" Visibility="Collapsed" Margin="0,2,0,0">
+                                    <TextBlock x:Name="OptiFgHintText"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,8"/>
+                                    <Button x:Name="ApplyOptiFgButton"
+                                            Content="Aplicar Generación de frames en OptiScaler"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Click="ApplySettingsButton_Click"/>
+                                </StackPanel>
 
                                 <!-- Lossless Scaling FG Controls -->
                                 <StackPanel x:Name="LsfgMakoFgPanel" Visibility="Collapsed" Margin="0,2,0,0">

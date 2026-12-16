@@ -31,7 +31,7 @@ Questa app estrae **solo il modulo Upscaler** e lo adatta in un'applicazione des
 
 - **Rilevamento automatico di GPU e librerie Steam**: scansiona copertine, eseguibili e API grafiche (DX12, Vulkan, DLSS, FSR, XeSS).
 - **Gestione completa degli upscaler**: **OptiScaler** (`Consigliata` / `Stabile` / `Nightly`, preset di qualità e opzione **Usa la qualità del gioco**), **Modalità DLL** (FSR / XeSS), **HelixSR** (INT8 e nitidezza) e **Mako / Scaling Spaziale** tramite Lossless Scaling.
-- **Integrazione Lossless Scaling (LSFG)**: Frame Generation dedicata, sincronizzazione diretta con `Settings.xml` e pulsante **`Configura Lossless`** (avvio con Windows, modalità Prestazioni e contatore FPS disattivato).
+- **Frame Generation (OptiScaler + Lossless Scaling)**: **OptiScaler FG** (ponte **DLSS-G → FSR FG**, **OptiFG**, **ANR / Multi-FG**, **Helix FG**), **Lossless Scaling (LSFG)** sincronizzato con `Settings.xml`, pulsanti rapidi **`Configura Lossless`** / **`Disattiva Lossless`** e **aggiornamento automatico** da GitHub.
 - **Mod di ottimizzazione Eclipse (Nexus Mods)**: supporto per `.zip`, `.7z` e `.rar` con backup reversibile.
 - **Strumenti avanzati**: editor `OptiScaler.ini`, azioni in blocco, avviso in gioco, icona nella barra di sistema, Wiki OptiScaler, screenshot e comparazione affiancata.
 

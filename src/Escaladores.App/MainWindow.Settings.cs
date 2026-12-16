@@ -81,6 +81,8 @@ public partial class MainWindow
         ApplyQualityButton.Visibility = qualityChanged ? Visibility.Visible : Visibility.Collapsed;
         ApplyQualityButton.IsEnabled = idle && qualityChanged;
 
+        ApplyOptiFgButton.IsEnabled = idle && configurable && SettingsChanged(install!);
+
         ImageCard.Visibility = !spatialMode && image?.Supported == true ? Visibility.Visible : Visibility.Collapsed;
         var hasSharpness = image?.Sharpness is not null;
         SharpnessCheckBox.Visibility = hasSharpness ? Visibility.Visible : Visibility.Collapsed;

@@ -35,10 +35,11 @@ Esta aplicación extrae **únicamente el módulo de Escaladores** y lo adapta en
   - **Modo DLL** (reemplazo directo de librerías FSR / XeSS).
   - **HelixSR** (con soporte de configuración INT8 y nitidez).
   - **Mako / Escalado Espacial** adaptado a Windows a través de Lossless Scaling (`LS1`, `FSR`, `NIS`, `SGSR`, factor de escala y nitidez).
-- **Integración automática con Lossless Scaling (LSFG)**:
-  - Selector de Generación de fotogramas dedicado a **Lossless Scaling** (LSFG 3.0 / 2.3 / 1.1, modo Fijo o Adaptativo, multiplicador `×2`–`×6`, FPS objetivo, Flow Scale con presets y modo manual, HDR y Auto-escalar).
-  - Sincronización directa con `%LocalAppData%\Lossless Scaling\Settings.xml` y gestión silenciosa en segundo plano.
-  - Botón rápido **`Configurar Lossless`** en la barra superior para activar el inicio con Windows, modo rendimiento y ocultar el contador de FPS en un clic.
+- **Generación de fotogramas (OptiScaler + Lossless Scaling)**:
+  - **OptiScaler Frame Generation**: puente del juego (**DLSS-G → FSR FG** para activar la generación de fotogramas nativa del juego sustituyendo DLSS por FSR), **OptiFG** (con HUDFix), **ANR** (Multi-FG / reemplazo) y **Helix FG**, configurables antes de instalar o en vivo sin reinstalar.
+  - **Lossless Scaling (LSFG)**: LSFG 3.0 / 2.3 / 1.1, modo Fijo o Adaptativo, multiplicador `×2`–`×6`, FPS objetivo, Flow Scale con presets y modo manual, HDR y Auto-escalar, sincronizado directamente con `%LocalAppData%\Lossless Scaling\Settings.xml`.
+  - Botones rápidos **`Configurar Lossless`** (iniciar con Windows, modo rendimiento y ocultar FPS) y **`Desactivar Lossless`** (quitar del inicio automático y detenerlo) en la barra superior.
+- **Actualización automática desde GitHub**: comprueba nuevas releases al abrir la app y se actualiza y reinicia sola cuando hay una nueva versión.
 - **Mods de Optimización Eclipse (Nexus Mods / Packs oficiales)**:
   - Catálogo integrado para los juegos compatibles (incluyendo *Silent Hill 2*, *Cyberpunk 2077*, *The Witcher 3*, *S.T.A.L.K.E.R. 2*, *Black Myth: Wukong*, *Clair Obscur: Expedition 33*, entre otros).
   - Soporte para archivos `.zip`, `.7z` y `.rar` con copia de seguridad reversible para restaurar los archivos originales en cualquier momento.

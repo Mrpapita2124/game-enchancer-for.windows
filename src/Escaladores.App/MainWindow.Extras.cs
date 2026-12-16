@@ -282,11 +282,57 @@ public partial class MainWindow
             MakoSpatialDeactivateButton.Visibility = profile.MakoSpatialEnabled ? Visibility.Visible : Visibility.Collapsed;
             MakoSpatialActivateButton.Content = profile.MakoSpatialEnabled ? "Guardar cambios de Mako" : "Activar Mako (Escalado Espacial)";
 
-            // Frame Generation selector: strictly Off or Lossless Scaling (LSFG)
+            // Frame Generation selector: Off | OptiScaler routes (Game DLSS-G->FSR, OptiFG, ANR, Helix FG) | Lossless Scaling
             UnifiedFgComboBox.Items.Clear();
             UnifiedFgComboBox.Items.Add(new ComboBoxItem { Content = "Desactivada", Tag = "off" });
+
+            var install = detail.Install;
+            var optiInstalled = install is { Status: UpscalerGameStates.Installed, Engine: "optiscaler" };
+            var optiSelected = !spatialMode && (optiInstalled || detail.Builds.FirstOrDefault(b => b.Id == selectedBuild) is { Engine: null or "optiscaler" });
+            var choosingAddon = ChoosingAddonBeforeInstall();
+            var installedProvider = install?.FgProvider ?? (install?.Anr == true ? "anr" : null);
+
+            if (optiSelected)
+            {
+                foreach (var route in Routes)
+                {
+                    var isAddon = UpscalerPlanner.IsFrameGenAddon(route);
+                    var showRoute = isAddon
+                        ? (choosingAddon ? detail.FgAddonRoutes?.Contains(route) == true : optiInstalled && installedProvider == route)
+                        : true;
+                    if (showRoute)
+                    {
+                        var routeName = route switch
+                        {
+                            "game" => "Juego (DLSS-G → FSR FG)",
+                            "optiscaler" => "OptiFG (OptiScaler)",
+                            "anr" => "ANR (Multi-FG / Reemplazo)",
+                            _ => Localization.Get("UpscalersRoute_" + route),
+                        };
+                        UnifiedFgComboBox.Items.Add(new ComboBoxItem
+                        {
+                            Content = $"🔷 OptiScaler · {routeName}",
+                            Tag = "opti:" + route,
+                        });
+                    }
+                }
+            }
+
             UnifiedFgComboBox.Items.Add(new ComboBoxItem { Content = "🦆 Lossless Scaling (LSFG)", Tag = "lsfg" });
-            UnifiedFgComboBox.SelectedIndex = profile.LsfgEnabled ? 1 : 0;
+
+            var currentTag = profile.LsfgEnabled
+                ? "lsfg"
+                : (frameGenOn && !string.IsNullOrEmpty(selectedRoute) ? "opti:" + selectedRoute : "off");
+            var idx = 0;
+            for (var i = 0; i < UnifiedFgComboBox.Items.Count; i++)
+            {
+                if (UnifiedFgComboBox.Items[i] is ComboBoxItem ci && Equals(ci.Tag, currentTag))
+                {
+                    idx = i;
+                    break;
+                }
+            }
+            UnifiedFgComboBox.SelectedIndex = idx;
 
             // Populate LSFG / Mako FG controls
             LsfgTypeComboBox.SelectedItem = profile.LsfgType is "LSFG 3.0" or "LSFG 2.3" or "LSFG 1.1" ? profile.LsfgType : "LSFG 3.0";
@@ -324,19 +370,52 @@ public partial class MainWindow
         if (loadingLsfgUi || detail is null) return;
 
         var tag = CurrentUnifiedFgTag();
-        frameGenOn = false;
-        selectedRoute = null;
-
-        if (tag == "off" && selectedAppId is not null)
+        if (tag.StartsWith("opti:", StringComparison.Ordinal))
         {
-            var existing = runtime.Lossless.GetProfile(selectedAppId);
-            if (existing.LsfgEnabled)
+            var route = tag.Substring(5);
+            frameGenOn = true;
+            selectedRoute = route;
+            if (ChoosingAddonBeforeInstall())
             {
-                existing.LsfgEnabled = false;
-                var steamApp = runtime.FindSteamGame(selectedAppId);
-                runtime.Lossless.SaveAndSyncProfile(selectedAppId, detail.Game.Name, detail.Exe, steamApp?.Root, existing, out _);
-                RenderGamesList();
+                var entry = detail.Builds.FirstOrDefault(b => b.Id == selectedBuild);
+                if (entry?.FgAddonCapable != true && detail.FgAddonBuild is not null)
+                {
+                    selectedBuild = detail.FgAddonBuild;
+                    selectedModel = detail.Builds.FirstOrDefault(b => b.Id == selectedBuild)?.Models.FirstOrDefault();
+                }
             }
+
+            // Disable LSFG if switching to OptiScaler FG
+            if (selectedAppId is not null)
+            {
+                var existing = runtime.Lossless.GetProfile(selectedAppId);
+                if (existing.LsfgEnabled)
+                {
+                    existing.LsfgEnabled = false;
+                    var steamApp = runtime.FindSteamGame(selectedAppId);
+                    runtime.Lossless.SaveAndSyncProfile(selectedAppId, detail.Game.Name, detail.Exe, steamApp?.Root, existing, out _);
+                    RenderGamesList();
+                }
+            }
+        }
+        else if (tag == "off")
+        {
+            frameGenOn = false;
+            if (selectedAppId is not null)
+            {
+                var existing = runtime.Lossless.GetProfile(selectedAppId);
+                if (existing.LsfgEnabled)
+                {
+                    existing.LsfgEnabled = false;
+                    var steamApp = runtime.FindSteamGame(selectedAppId);
+                    runtime.Lossless.SaveAndSyncProfile(selectedAppId, detail.Game.Name, detail.Exe, steamApp?.Root, existing, out _);
+                    RenderGamesList();
+                }
+            }
+        }
+        else if (tag == "lsfg")
+        {
+            frameGenOn = false;
         }
 
         UpdateUnifiedFgVisibility();
@@ -345,7 +424,28 @@ public partial class MainWindow
 
     private void UpdateUnifiedFgVisibility()
     {
-        var isLsfg = CurrentUnifiedFgTag() == "lsfg";
+        var tag = CurrentUnifiedFgTag();
+        var isOpti = tag.StartsWith("opti:", StringComparison.Ordinal);
+        var isLsfg = tag == "lsfg";
+        var optiInstalled = detail?.Install is { Status: UpscalerGameStates.Installed, Engine: "optiscaler" };
+        var turningOffInstalledOptiFg = tag == "off" && optiInstalled && detail?.Install?.FrameGen == true;
+
+        OptiFgSubPanel.Visibility = isOpti || turningOffInstalledOptiFg ? Visibility.Visible : Visibility.Collapsed;
+        if (turningOffInstalledOptiFg)
+        {
+            OptiFgHintText.Text = "Pulsa Aplicar para desactivar la Generación de frames en el OptiScaler instalado.";
+            ApplyOptiFgButton.Content = "Desactivar Generación de frames en OptiScaler";
+            ApplyOptiFgButton.Visibility = Visibility.Visible;
+        }
+        else if (isOpti)
+        {
+            OptiFgHintText.Text = optiInstalled
+                ? "Pulsa Aplicar para activar esta ruta de Generación de frames en el OptiScaler instalado (sin reinstalar)."
+                : "Esta ruta de Generación de frames se activará automáticamente al instalar OptiScaler.";
+            ApplyOptiFgButton.Content = "Aplicar Generación de frames en OptiScaler";
+            ApplyOptiFgButton.Visibility = optiInstalled ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         LsfgMakoFgPanel.Visibility = isLsfg ? Visibility.Visible : Visibility.Collapsed;
         LsfgTypePanel.Visibility = Visibility.Visible;
 

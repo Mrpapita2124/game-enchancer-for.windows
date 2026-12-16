@@ -35,9 +35,10 @@ Este aplicativo extrai **apenas o módulo de Escaladores** e o adapta como um pr
   - **Modo DLL** (substituição direta de bibliotecas FSR / XeSS).
   - **HelixSR** (com suporte a INT8 e nitidez).
   - **Mako / Escalamento Espacial** adaptado ao Windows via Lossless Scaling (`LS1`, `FSR`, `NIS`, `SGSR`, fator de escala e nitidez).
-- **Integração automática com Lossless Scaling (LSFG)**:
-  - Geração de quadros dedicada ao **Lossless Scaling** (LSFG 3.0 / 2.3 / 1.1, modo Fixo ou Adaptativo, multiplicador `×2`–`×6`, FPS alvo, Flow Scale, HDR e Auto-Scale).
-  - Sincronização direta com `%LocalAppData%\Lossless Scaling\Settings.xml` e botão rápido **`Configurar Lossless`** para iniciar com o Windows, ativar modo desempenho e ocultar o contador de FPS.
+- **Geração de Quadros (OptiScaler + Lossless Scaling)**:
+  - **OptiScaler Frame Generation**: ponte do jogo (**DLSS-G → FSR FG**), **OptiFG** (com HUDFix), **ANR** (Multi-FG / substituição) e **Helix FG**, configuráveis antes da instalação ou em tempo real sem reinstalar.
+  - **Lossless Scaling (LSFG)**: LSFG 3.0 / 2.3 / 1.1, modo Fixo ou Adaptativo, multiplicador `×2`–`×6`, FPS alvo, Flow Scale, HDR e Auto-Scale, sincronizado com `Settings.xml` + botões **`Configurar Lossless`** e **`Desativar Lossless`**.
+- **Atualização automática via GitHub**: detecta novas versões ao abrir e se atualiza sozinho.
 - **Mods de Otimização Eclipse (Nexus Mods e pacotes oficiais)**:
   - Suporte a `.zip`, `.7z` e `.rar` com backup reversível para restaurar os arquivos originais a qualquer momento.
 - **Ferramentas em tempo real e avançadas**: nitidez, editor `OptiScaler.ini`, verificação de logs, ações em lote, aviso no jogo, minimização para a bandeja, Wiki do OptiScaler, capturas e comparativo lado a lado.

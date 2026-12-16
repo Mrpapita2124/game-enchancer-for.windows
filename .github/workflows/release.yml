@@ -61,7 +61,9 @@ jobs:
 
           ### Qué incluye esta versión
           - **Escaladores**: OptiScaler (canales Recomendada / Estable / Nightly + opción *Usar la calidad del juego*), Modo DLL, HelixSR y Mako (Escalado Espacial vía Lossless Scaling).
-          - **Generación de fotogramas**: integración automática con **Lossless Scaling (LSFG)** y botones rápidos **Configurar Lossless** y **Desactivar Lossless** en la barra superior.
+          - **Generación de fotogramas (OptiScaler + Lossless Scaling)**:
+            - Rutas nativas de **OptiScaler**: **Juego (`DLSS-G → FSR FG`)**, **OptiFG (con HUDFix)**, **ANR (Multi-FG / Reemplazo)** y **Helix FG**, activables antes de instalar o en vivo sin reinstalar.
+            - Integración automática con **Lossless Scaling (LSFG)** y botones rápidos **Configurar Lossless** y **Desactivar Lossless** en la barra superior.
           - **Actualización automática**: detecta nuevas versiones publicadas en GitHub Releases y se actualiza sola al iniciar.
           - **Mods de Optimización Eclipse (Nexus Mods)**: soporte completo para ``.zip``, ``.7z`` y ``.rar`` con respaldo reversible.
           - **Extras**: acciones en lote, aviso en juego, bandeja del sistema, Wiki de OptiScaler, editor de ``OptiScaler.ini``, capturas y comparativa.
