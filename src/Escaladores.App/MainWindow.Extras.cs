@@ -1,0 +1,761 @@
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using PanelDeControl.Core.Upscalers;
+using PanelDeControl.Hardware.Upscalers;
+using Button = System.Windows.Controls.Button;
+using CheckBox = System.Windows.Controls.CheckBox;
+using Image = System.Windows.Controls.Image;
+using Orientation = System.Windows.Controls.Orientation;
+
+namespace Escaladores.App;
+
+public partial class MainWindow
+{
+    private string selectedOptiScalerRelease = "recommended";
+    private bool eclipseBusy;
+    private bool loadingLsfgUi;
+
+    private void InitExtrasControls()
+    {
+        LsfgTypeComboBox.ItemsSource = new[] { "LSFG 3.0", "LSFG 2.3", "LSFG 1.1" };
+        LsfgModeComboBox.ItemsSource = new[] { "Fijo (Multiplicador)", "Adaptativo (FPS objetivo)" };
+        LsfgMultiplierComboBox.ItemsSource = new[] { "×2", "×3", "×4", "×5", "×6" };
+        LsfgFlowPresetComboBox.ItemsSource = new[]
+        {
+            "Calidad (100%)",
+            "Equilibrado (75%)",
+            "Rendimiento (50%)",
+            "Más rápido (25%)",
+            "Manual",
+        };
+        MakoScalingTypeComboBox.ItemsSource = new[] { "LS1", "FSR", "NIS", "SGSR" };
+    }
+
+    // ---- OptiScaler Release Channel ----
+
+    private void ReleaseChannel_Click(object sender, RoutedEventArgs e)
+    {
+        if (jobRunning || sender is not Button { Tag: string release }) return;
+        selectedOptiScalerRelease = release;
+        UpdateReleaseChannelChips();
+    }
+
+    private void UpdateReleaseChannelChips()
+    {
+        var isOpti = !spatialMode && detail is { Install: null }
+            && detail.Builds.FirstOrDefault(b => b.Id == selectedBuild) is { Engine: null or "optiscaler" };
+        ReleaseChannelPanel.Visibility = isOpti ? Visibility.Visible : Visibility.Collapsed;
+        MarkChip(ReleaseRecButton, selectedOptiScalerRelease == "recommended");
+        MarkChip(ReleaseStableButton, selectedOptiScalerRelease == "stable");
+        MarkChip(ReleaseNightlyButton, selectedOptiScalerRelease == "nightly");
+        ReleaseRecButton.IsEnabled = !jobRunning;
+        ReleaseStableButton.IsEnabled = !jobRunning;
+        ReleaseNightlyButton.IsEnabled = !jobRunning;
+    }
+
+    // ---- Eclipse Optimization Mods (Nexus Mods / Official Pack) ----
+
+    private void RenderEclipseCard(bool clearStatus = true)
+    {
+        EclipseActionsPanel.Children.Clear();
+        if (clearStatus) EclipseStatusText.Visibility = Visibility.Collapsed;
+
+        if (selectedAppId is not { } appId || detail is null || !runtime.Eclipse.IsSupported(appId))
+        {
+            EclipseCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var steamApp = runtime.FindSteamGame(appId);
+        if (steamApp is null)
+        {
+            EclipseCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var status = runtime.Eclipse.GetStatus(appId, steamApp.Root, steamApp.BuildId);
+        if (status is null)
+        {
+            EclipseCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        EclipseCard.Visibility = Visibility.Visible;
+        var idle = !eclipseBusy && !jobRunning && !gameBusy;
+        var inactive = status.State == "off";
+
+        EclipseStateText.Text = status.State switch
+        {
+            "active" => "Activo",
+            "changed" => "Modificado",
+            _ => "Desactivado",
+        };
+        EclipseStateText.Foreground = (System.Windows.Media.Brush)FindResource(status.State switch
+        {
+            "active" => "SuccessBrush",
+            "changed" => "WarnBrush",
+            _ => "TextSecondaryBrush",
+        });
+
+        EclipseCaptionText.Text = status.State == "changed"
+            ? "Algún archivo cambió externamente. Desactívalo para restaurar los originales."
+            : inactive && status.Older
+                ? $"Tu compilación de Steam es más nueva que la probada ({status.TestedBuild}). Siempre es reversible."
+                : status.IsDirectDownload
+                    ? "Pack oficial Eclipse compatible con este juego (copia de seguridad reversible)."
+                    : "Mod Eclipse disponible en Nexus Mods (copia de seguridad reversible).";
+
+        if (inactive)
+        {
+            var suggested = runtime.Eclipse.FindSuggestedArchive(appId);
+            if (!string.IsNullOrEmpty(suggested))
+            {
+                var fileName = Path.GetFileName(suggested);
+                var useBtn = MakeActionButton($"⚡ Aplicar de Descargas: {ShortName(fileName)}", idle, () => _ = ApplyEclipseAsync(appId, steamApp.Root, steamApp.BuildId, suggested));
+                useBtn.Style = (Style)FindResource("PrimaryButtonStyle");
+                EclipseActionsPanel.Children.Add(useBtn);
+            }
+
+            var dlLabel = status.IsDirectDownload ? "⬇ Descargar pack Eclipse" : "🌐 Descargar en Nexus Mods";
+            EclipseActionsPanel.Children.Add(MakeActionButton(dlLabel, idle, () => OpenExternalUri(new Uri(status.Url))));
+            EclipseActionsPanel.Children.Add(MakeActionButton("📂 Elegir archivo (.zip / .7z / .rar)...", idle, () => PickAndApplyEclipse(appId, steamApp.Root, steamApp.BuildId)));
+        }
+        else
+        {
+            var disableBtn = MakeActionButton("Desactivar mod Eclipse y restaurar originales", idle, () => _ = DisableEclipseAsync(appId, steamApp.Root, steamApp.BuildId));
+            disableBtn.Style = (Style)FindResource("DangerButtonStyle");
+            EclipseActionsPanel.Children.Add(disableBtn);
+        }
+    }
+
+    private void PickAndApplyEclipse(string appId, string gameRoot, string? buildId)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Seleccionar archivo del mod Eclipse",
+            Filter = "Archivos comprimidos (*.zip;*.7z;*.rar)|*.zip;*.7z;*.rar|Todos los archivos (*.*)|*.*",
+            InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+        };
+        if (dialog.ShowDialog(this) == true)
+        {
+            _ = ApplyEclipseAsync(appId, gameRoot, buildId, dialog.FileName);
+        }
+    }
+
+    private async Task ApplyEclipseAsync(string appId, string gameRoot, string? buildId, string archivePath)
+    {
+        eclipseBusy = true;
+        ShowEclipseStatus("Extrayendo, validando y respaldando archivos originales...", isError: false);
+        RenderEclipseCard(clearStatus: false);
+        try
+        {
+            await Task.Run(() => runtime.Eclipse.Enable(appId, gameRoot, buildId, archivePath, runtime.GetRunningImages));
+            ShowEclipseStatus("✓ Mod Eclipse activado con copia de seguridad reversible.", isError: false);
+        }
+        catch (EclipseModException ex)
+        {
+            var msg = ex.Code switch
+            {
+                "game_running" => "Cierra el juego antes de aplicar el mod Eclipse.",
+                "conflict" => "Ya existe un mod Eclipse instalado para este juego.",
+                "layout" => string.IsNullOrEmpty(ex.Message) || ex.Message == "layout"
+                    ? "El archivo seleccionado no coincide con el paquete Eclipse esperado (o SHA-256 distinto)."
+                    : $"Estructura/archivo no válido: {ex.Message}",
+                _ => $"Error: {ex.Message}",
+            };
+            ShowEclipseStatus(msg, isError: true);
+        }
+        catch (Exception ex)
+        {
+            ShowEclipseStatus($"Error al instalar el mod Eclipse: {ex.Message}", isError: true);
+        }
+        finally
+        {
+            eclipseBusy = false;
+            RenderEclipseCard(clearStatus: false);
+        }
+    }
+
+    private async Task DisableEclipseAsync(string appId, string gameRoot, string? buildId)
+    {
+        eclipseBusy = true;
+        ShowEclipseStatus("Restaurando archivos originales...", isError: false);
+        RenderEclipseCard(clearStatus: false);
+        try
+        {
+            await Task.Run(() => runtime.Eclipse.Disable(appId, gameRoot, buildId, runtime.GetRunningImages));
+            ShowEclipseStatus("✓ Mod Eclipse desactivado y originales restaurados.", isError: false);
+        }
+        catch (EclipseModException ex)
+        {
+            ShowEclipseStatus(ex.Code == "game_running" ? "Cierra el juego antes de restaurar." : $"Error: {ex.Message}", isError: true);
+        }
+        catch (Exception ex)
+        {
+            ShowEclipseStatus($"Error al restaurar: {ex.Message}", isError: true);
+        }
+        finally
+        {
+            eclipseBusy = false;
+            RenderEclipseCard(clearStatus: false);
+        }
+    }
+
+    private void ShowEclipseStatus(string text, bool isError)
+    {
+        EclipseStatusText.Text = text;
+        EclipseStatusText.Foreground = (System.Windows.Media.Brush)FindResource(isError ? "WarnBrush" : "SuccessBrush");
+        EclipseStatusText.Visibility = Visibility.Visible;
+    }
+
+    // ---- OptiScaler Wiki Facts ----
+
+    private void RenderWikiCard()
+    {
+        var recipe = detail?.Recipe;
+        var hasWarning = recipe?.Status is "partial" or "broken";
+        var hasPage = !string.IsNullOrWhiteSpace(recipe?.Page);
+        if (!hasWarning && !hasPage)
+        {
+            WikiCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        WikiCard.Visibility = Visibility.Visible;
+        if (hasWarning)
+        {
+            WikiStatusText.Text = recipe!.Status == "broken"
+                ? "La Wiki de OptiScaler indica problemas graves conocidos con este juego."
+                : "La Wiki de OptiScaler indica compatibilidad parcial; consulta la guía si ves fallos visuales.";
+            WikiStatusText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            WikiStatusText.Visibility = Visibility.Collapsed;
+        }
+        WikiOpenButton.Visibility = hasPage ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void WikiOpenButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (detail?.Recipe?.Page is not { Length: > 0 } page) return;
+        OpenExternalUri(new Uri("https://github.com/optiscaler/OptiScaler/wiki/" + Uri.EscapeDataString(page)));
+    }
+
+    // ---- Unified Frame Generation (FrameGenRow.tsx) & Mako Spatial Scaling (MakoScaling.tsx) ----
+
+    private void RenderUnifiedFrameGenAndMako()
+    {
+        if (selectedAppId is not { } appId || detail is null)
+        {
+            FrameGenCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        FrameGenCard.Visibility = Visibility.Visible;
+        LsfgSaveStatusText.Visibility = Visibility.Collapsed;
+        MakoSpatialStatusText.Visibility = Visibility.Collapsed;
+
+        var status = runtime.Lossless.GetStatus();
+        LsfgStatusBadgeText.Text = status.Installed
+            ? (status.SettingsXmlExists
+                ? "✓ Lossless Scaling detectado (sincronización automática con Settings.xml)"
+                : "✓ Lossless Scaling instalado (ábrelo una vez para crear Settings.xml)")
+            : "Lossless Scaling (Steam AppID 993090) no detectado en tus bibliotecas de Steam";
+        LaunchLosslessButton.Content = status.Installed ? "Abrir Lossless Scaling" : "Ver en Steam";
+
+        var profile = runtime.Lossless.GetProfile(appId);
+        loadingLsfgUi = true;
+        try
+        {
+            // Populate Mako Spatial controls
+            MakoScalingTypeComboBox.SelectedItem = profile.ScalingType;
+            MakoScaleFactorSlider.Value = Math.Clamp(profile.ScalingFactor, 1.0, 2.0);
+            MakoScaleFactorText.Text = $"{MakoScaleFactorSlider.Value:0.0}×";
+            MakoSharpnessSlider.Value = Math.Clamp(Math.Round(profile.ScalingSharpness * 100), 0, 100);
+            MakoSharpnessText.Text = $"{(int)MakoSharpnessSlider.Value}%";
+            MakoSpatialDeactivateButton.Visibility = profile.MakoSpatialEnabled ? Visibility.Visible : Visibility.Collapsed;
+            MakoSpatialActivateButton.Content = profile.MakoSpatialEnabled ? "Guardar cambios de Mako" : "Activar Mako (Escalado Espacial)";
+
+            // Frame Generation selector: strictly Off or Lossless Scaling (LSFG)
+            UnifiedFgComboBox.Items.Clear();
+            UnifiedFgComboBox.Items.Add(new ComboBoxItem { Content = "Desactivada", Tag = "off" });
+            UnifiedFgComboBox.Items.Add(new ComboBoxItem { Content = "🦆 Lossless Scaling (LSFG)", Tag = "lsfg" });
+            UnifiedFgComboBox.SelectedIndex = profile.LsfgEnabled ? 1 : 0;
+
+            // Populate LSFG / Mako FG controls
+            LsfgTypeComboBox.SelectedItem = profile.LsfgType is "LSFG 3.0" or "LSFG 2.3" or "LSFG 1.1" ? profile.LsfgType : "LSFG 3.0";
+            LsfgModeComboBox.SelectedIndex = profile.Mode == "adaptive" ? 1 : 0;
+            LsfgMultiplierComboBox.SelectedIndex = Math.Clamp(profile.Multiplier - 2, 0, 4);
+            LsfgTargetFpsSlider.Value = Math.Clamp(profile.TargetFps, 30, 240);
+            LsfgTargetFpsText.Text = $"{(int)LsfgTargetFpsSlider.Value} FPS";
+            LsfgFlowPresetComboBox.SelectedIndex = profile.FlowPreset switch
+            {
+                "quality" => 0,
+                "balanced" => 1,
+                "performance" => 2,
+                "fastest" => 3,
+                _ => 4,
+            };
+            LsfgFlowSlider.Value = Math.Clamp(Math.Round(profile.FlowScale * 100), 25, 100);
+            LsfgFlowValueText.Text = $"{(int)LsfgFlowSlider.Value}%";
+            LsfgPerformanceCheckBox.IsChecked = profile.PerformanceMode;
+            LsfgHdrCheckBox.IsChecked = profile.HdrSupport;
+            LsfgAutoScaleCheckBox.IsChecked = profile.AutoScale;
+        }
+        finally
+        {
+            loadingLsfgUi = false;
+        }
+
+        UpdateUnifiedFgVisibility();
+    }
+
+    private string CurrentUnifiedFgTag() =>
+        (UnifiedFgComboBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "off";
+
+    private void UnifiedFgComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (loadingLsfgUi || detail is null) return;
+
+        var tag = CurrentUnifiedFgTag();
+        frameGenOn = false;
+        selectedRoute = null;
+
+        if (tag == "off" && selectedAppId is not null)
+        {
+            var existing = runtime.Lossless.GetProfile(selectedAppId);
+            if (existing.LsfgEnabled)
+            {
+                existing.LsfgEnabled = false;
+                var steamApp = runtime.FindSteamGame(selectedAppId);
+                runtime.Lossless.SaveAndSyncProfile(selectedAppId, detail.Game.Name, detail.Exe, steamApp?.Root, existing, out _);
+                RenderGamesList();
+            }
+        }
+
+        UpdateUnifiedFgVisibility();
+        RenderSettings();
+    }
+
+    private void UpdateUnifiedFgVisibility()
+    {
+        var isLsfg = CurrentUnifiedFgTag() == "lsfg";
+        LsfgMakoFgPanel.Visibility = isLsfg ? Visibility.Visible : Visibility.Collapsed;
+        LsfgTypePanel.Visibility = Visibility.Visible;
+
+        var adaptive = LsfgModeComboBox.SelectedIndex == 1;
+        LsfgFixedPanel.Visibility = adaptive ? Visibility.Collapsed : Visibility.Visible;
+        LsfgAdaptivePanel.Visibility = adaptive ? Visibility.Visible : Visibility.Collapsed;
+        LsfgFlowManualPanel.Visibility = LsfgFlowPresetComboBox.SelectedIndex == 4 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void LsfgCombo_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (loadingLsfgUi) return;
+        UpdateUnifiedFgVisibility();
+    }
+
+    private void LsfgFlowPreset_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (loadingLsfgUi) return;
+        var presetValue = LsfgFlowPresetComboBox.SelectedIndex switch
+        {
+            0 => 100,
+            1 => 75,
+            2 => 50,
+            3 => 25,
+            _ => (int)LsfgFlowSlider.Value,
+        };
+        LsfgFlowSlider.Value = presetValue;
+        LsfgFlowValueText.Text = $"{presetValue}%";
+        UpdateUnifiedFgVisibility();
+    }
+
+    private void LsfgSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (LsfgTargetFpsText is not null) LsfgTargetFpsText.Text = $"{(int)Math.Round(LsfgTargetFpsSlider.Value)} FPS";
+        if (LsfgFlowValueText is not null) LsfgFlowValueText.Text = $"{(int)Math.Round(LsfgFlowSlider.Value)}%";
+        if (MakoScaleFactorText is not null) MakoScaleFactorText.Text = $"{MakoScaleFactorSlider.Value:0.0}×";
+        if (MakoSharpnessText is not null) MakoSharpnessText.Text = $"{(int)Math.Round(MakoSharpnessSlider.Value)}%";
+    }
+
+    private void ConfigureLosslessButton_Click(object sender, RoutedEventArgs e)
+    {
+        var ok = runtime.Lossless.ConfigureRecommendedDefaults(out var msg);
+        ShowAppDialog("Configurar Lossless Scaling", msg, isSuccess: ok);
+    }
+
+    private void ShowAppDialog(string title, string body, bool isSuccess)
+    {
+        AppDialogTitleText.Text = title;
+        AppDialogBodyText.Text = body;
+        AppDialogIconText.Text = isSuccess ? "✓" : "!";
+        AppDialogIconText.Foreground = (System.Windows.Media.Brush)FindResource(isSuccess ? "SuccessBrush" : "WarnBrush");
+        AppDialogIconBadge.BorderBrush = (System.Windows.Media.Brush)FindResource(isSuccess ? "SuccessBrush" : "WarnBrush");
+        AppDialogIconBadge.Background = new SolidColorBrush(isSuccess
+            ? System.Windows.Media.Color.FromRgb(17, 45, 30)
+            : System.Windows.Media.Color.FromRgb(51, 36, 12));
+        AppDialogOverlay.Visibility = Visibility.Visible;
+        AppDialogOkButton.Focus();
+    }
+
+    private void AppDialogOkButton_Click(object sender, RoutedEventArgs e) =>
+        AppDialogOverlay.Visibility = Visibility.Collapsed;
+
+    private void AppDialogBackdrop_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        AppDialogOverlay.Visibility = Visibility.Collapsed;
+
+    private void AppDialogCard_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+        e.Handled = true;
+
+    private void LaunchLosslessButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!runtime.Lossless.LaunchLosslessScaling())
+        {
+            OpenExternalUri(new Uri($"steam://store/{LosslessScalingService.LosslessAppId}"));
+        }
+    }
+
+    private void SaveLsfgMakoButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (selectedAppId is not { } appId || detail is null) return;
+        var tag = CurrentUnifiedFgTag();
+        var profile = runtime.Lossless.GetProfile(appId);
+
+        profile.LsfgEnabled = CurrentUnifiedFgTag() == "lsfg";
+        profile.LsfgType = LsfgTypeComboBox.SelectedItem as string ?? "LSFG 3.0";
+        profile.Mode = LsfgModeComboBox.SelectedIndex == 1 ? "adaptive" : "fixed";
+        profile.Multiplier = Math.Clamp(LsfgMultiplierComboBox.SelectedIndex + 2, 2, 6);
+        profile.TargetFps = (int)Math.Round(LsfgTargetFpsSlider.Value);
+        profile.FlowPreset = LsfgFlowPresetComboBox.SelectedIndex switch
+        {
+            0 => "quality",
+            1 => "balanced",
+            2 => "performance",
+            3 => "fastest",
+            _ => "manual",
+        };
+        profile.FlowScale = Math.Round(LsfgFlowSlider.Value) / 100.0;
+        profile.PerformanceMode = LsfgPerformanceCheckBox.IsChecked == true;
+        profile.HdrSupport = LsfgHdrCheckBox.IsChecked == true;
+        profile.AutoScale = LsfgAutoScaleCheckBox.IsChecked == true;
+
+        var steamApp = runtime.FindSteamGame(appId);
+        var synced = runtime.Lossless.SaveAndSyncProfile(appId, detail.Game.Name, detail.Exe, steamApp?.Root, profile, out var msg);
+        LsfgSaveStatusText.Text = msg ?? "Guardado.";
+        LsfgSaveStatusText.Foreground = (System.Windows.Media.Brush)FindResource(synced ? "SuccessBrush" : "AccentBrush");
+        LsfgSaveStatusText.Visibility = Visibility.Visible;
+        RenderGamesList();
+    }
+
+    private void MakoSpatialActivateButton_Click(object sender, RoutedEventArgs e) => SaveMakoSpatial(enable: true);
+    private void MakoSpatialDeactivateButton_Click(object sender, RoutedEventArgs e) => SaveMakoSpatial(enable: false);
+
+    private void SaveMakoSpatial(bool enable)
+    {
+        if (selectedAppId is not { } appId || detail is null) return;
+        var profile = runtime.Lossless.GetProfile(appId);
+        profile.MakoSpatialEnabled = enable;
+        profile.ScalingType = MakoScalingTypeComboBox.SelectedItem as string ?? "LS1";
+        profile.ScalingFactor = Math.Round(MakoScaleFactorSlider.Value, 2);
+        profile.ScalingSharpness = Math.Round(MakoSharpnessSlider.Value) / 100.0;
+
+        var steamApp = runtime.FindSteamGame(appId);
+        var synced = runtime.Lossless.SaveAndSyncProfile(appId, detail.Game.Name, detail.Exe, steamApp?.Root, profile, out var msg);
+
+        MakoSpatialDeactivateButton.Visibility = enable ? Visibility.Visible : Visibility.Collapsed;
+        MakoSpatialActivateButton.Content = enable ? "Guardar cambios de Mako" : "Activar Mako (Escalado Espacial)";
+        MakoSpatialStatusText.Text = enable ? (msg ?? "✓ Mako activado.") : "✓ Escalado espacial Mako desactivado.";
+        MakoSpatialStatusText.Foreground = (System.Windows.Media.Brush)FindResource(synced || !enable ? "SuccessBrush" : "AccentBrush");
+        MakoSpatialStatusText.Visibility = Visibility.Visible;
+        RenderStatusCard();
+        RenderGamesList();
+    }
+
+    // ---- Live Tools & Screenshot Comparison ----
+
+    private async void SendInsertButton_Click(object sender, RoutedEventArgs e)
+    {
+        SendInsertButton.IsEnabled = false;
+        LiveToolsStatusText.Text = "Cambia al juego... enviando tecla Insert en 3 segundos.";
+        LiveToolsStatusText.Visibility = Visibility.Visible;
+        await Task.Delay(3000);
+        await Task.Run(LiveToolsService.SendInsertKey);
+        LiveToolsStatusText.Text = "✓ Tecla Insert enviada.";
+        SendInsertButton.IsEnabled = true;
+    }
+
+    private async void CaptureFrameButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (selectedAppId is not { } appId) return;
+        CaptureFrameButton.IsEnabled = false;
+        LiveToolsStatusText.Text = "Capturando pantalla en 3 segundos...";
+        LiveToolsStatusText.Visibility = Visibility.Visible;
+        await Task.Delay(3000);
+
+        try
+        {
+            var file = await Task.Run(() =>
+            {
+                var bounds = System.Windows.Forms.Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 1920, 1080);
+                using var bmp = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                using var g = Graphics.FromImage(bmp);
+                g.CopyFromScreen(bounds.Left, bounds.Top, 0, 0, bounds.Size, CopyPixelOperation.SourceCopy);
+                var path = Path.Combine(LiveToolsService.CapturesFolder(appId), $"capture_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+                bmp.Save(path, ImageFormat.Png);
+                return path;
+            });
+            LiveToolsStatusText.Text = $"✓ Captura guardada: {Path.GetFileName(file)}";
+        }
+        catch (Exception ex)
+        {
+            LiveToolsStatusText.Text = $"Error al capturar: {ex.Message}";
+        }
+        finally
+        {
+            CaptureFrameButton.IsEnabled = true;
+        }
+    }
+
+    private void CompareCapturesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (selectedAppId is not { } appId) return;
+        var files = LiveToolsService.ListCaptures(appId);
+        if (files.Count == 0)
+        {
+            LiveToolsStatusText.Text = "Aún no hay capturas para este juego. Usa 'Capturar' primero.";
+            LiveToolsStatusText.Visibility = Visibility.Visible;
+            return;
+        }
+
+        var win = new Window
+        {
+            Title = $"Comparativa de capturas — {detail?.Game.Name ?? appId}",
+            Width = 1040,
+            Height = 620,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (System.Windows.Media.Brush)FindResource("BgPrimaryBrush"),
+        };
+
+        var grid = new Grid { Margin = new Thickness(12) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        var leftCombo = new System.Windows.Controls.ComboBox { ItemsSource = files.Select(Path.GetFileName).ToList(), SelectedIndex = files.Count > 1 ? 1 : 0, Margin = new Thickness(0, 0, 0, 8) };
+        var rightCombo = new System.Windows.Controls.ComboBox { ItemsSource = files.Select(Path.GetFileName).ToList(), SelectedIndex = 0, Margin = new Thickness(0, 0, 0, 8) };
+        var leftImg = new Image { Stretch = Stretch.Uniform };
+        var rightImg = new Image { Stretch = Stretch.Uniform };
+
+        static BitmapImage LoadFile(string path)
+        {
+            var bi = new BitmapImage();
+            bi.BeginInit();
+            bi.CacheOption = BitmapCacheOption.OnLoad;
+            bi.UriSource = new Uri(path);
+            bi.EndInit();
+            bi.Freeze();
+            return bi;
+        }
+
+        void RefreshImages()
+        {
+            if (leftCombo.SelectedIndex >= 0 && leftCombo.SelectedIndex < files.Count) leftImg.Source = LoadFile(files[leftCombo.SelectedIndex]);
+            if (rightCombo.SelectedIndex >= 0 && rightCombo.SelectedIndex < files.Count) rightImg.Source = LoadFile(files[rightCombo.SelectedIndex]);
+        }
+
+        leftCombo.SelectionChanged += (_, _) => RefreshImages();
+        rightCombo.SelectionChanged += (_, _) => RefreshImages();
+        RefreshImages();
+
+        Grid.SetColumn(leftCombo, 0);
+        Grid.SetColumn(rightCombo, 2);
+        Grid.SetRow(leftImg, 1); Grid.SetColumn(leftImg, 0);
+        Grid.SetRow(rightImg, 1); Grid.SetColumn(rightImg, 2);
+
+        grid.Children.Add(leftCombo);
+        grid.Children.Add(rightCombo);
+        grid.Children.Add(leftImg);
+        grid.Children.Add(rightImg);
+        win.Content = grid;
+        win.ShowDialog();
+    }
+
+    // ---- Bulk Actions Modal ----
+
+    private void BulkButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (jobRunning || games.Length == 0) return;
+
+        var win = new Window
+        {
+            Title = "Gestionar varios juegos — Escaladores",
+            Width = 560,
+            Height = 560,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (System.Windows.Media.Brush)FindResource("BgPrimaryBrush"),
+        };
+
+        var root = new Grid { Margin = new Thickness(16) };
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var modeCombo = new System.Windows.Controls.ComboBox
+        {
+            ItemsSource = new[]
+            {
+                "Instalar escalador recomendado en juegos sin instalar",
+                "Desinstalar escalador en juegos instalados",
+            },
+            SelectedIndex = 0,
+            Margin = new Thickness(0, 0, 0, 10),
+        };
+        root.Children.Add(modeCombo);
+
+        var selectBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        var selectAllBtn = new Button { Content = "Marcar todos", Style = (Style)FindResource("SecondaryButtonStyle"), Margin = new Thickness(0, 0, 8, 0) };
+        var selectNoneBtn = new Button { Content = "Desmarcar todos", Style = (Style)FindResource("SecondaryButtonStyle") };
+        selectBar.Children.Add(selectAllBtn);
+        selectBar.Children.Add(selectNoneBtn);
+        Grid.SetRow(selectBar, 1);
+        root.Children.Add(selectBar);
+
+        var listStack = new StackPanel();
+        var scroll = new ScrollViewer { Content = listStack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Grid.SetRow(scroll, 2);
+        root.Children.Add(scroll);
+
+        var footer = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+        var statusTxt = new TextBlock { Foreground = (System.Windows.Media.Brush)FindResource("TextSecondaryBrush"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap };
+        var bar = new System.Windows.Controls.ProgressBar { Minimum = 0, Maximum = 1, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 0, 8) };
+        var runBtn = new Button { Content = "Ejecutar lote", Style = (Style)FindResource("PrimaryButtonStyle"), HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch };
+        footer.Children.Add(statusTxt);
+        footer.Children.Add(bar);
+        footer.Children.Add(runBtn);
+        Grid.SetRow(footer, 3);
+        root.Children.Add(footer);
+
+        var boxes = new List<(CheckBox Box, UpscalerGameSummary Game)>();
+
+        void Populate()
+        {
+            listStack.Children.Clear();
+            boxes.Clear();
+            var uninstallMode = modeCombo.SelectedIndex == 1;
+            var targets = uninstallMode
+                ? games.Where(g => g.State is UpscalerGameStates.Installed or UpscalerGameStates.Missing or UpscalerGameStates.PanelUnknown).ToList()
+                : games.Where(g => g.State == UpscalerGameStates.None && g.Running != true && !g.Updating).ToList();
+
+            foreach (var g in targets)
+            {
+                var cb = new CheckBox { Content = $"{g.Name} ({g.AppId})", IsChecked = true, Margin = new Thickness(4, 4, 4, 4) };
+                boxes.Add((cb, g));
+                listStack.Children.Add(cb);
+            }
+
+            statusTxt.Text = targets.Count == 0
+                ? "No hay juegos elegibles para esta acción."
+                : $"{targets.Count} juegos elegibles.";
+            runBtn.IsEnabled = targets.Count > 0;
+        }
+
+        modeCombo.SelectionChanged += (_, _) => Populate();
+        selectAllBtn.Click += (_, _) => { foreach (var (b, _) in boxes) b.IsChecked = true; };
+        selectNoneBtn.Click += (_, _) => { foreach (var (b, _) in boxes) b.IsChecked = false; };
+        Populate();
+
+        runBtn.Click += async (_, _) =>
+        {
+            var selected = boxes.Where(x => x.Box.IsChecked == true).Select(x => x.Game).ToList();
+            if (selected.Count == 0) return;
+
+            var uninstallMode = modeCombo.SelectedIndex == 1;
+            runBtn.IsEnabled = false;
+            modeCombo.IsEnabled = false;
+            bar.Visibility = Visibility.Visible;
+            bar.Maximum = selected.Count;
+            bar.Value = 0;
+
+            var done = 0;
+            var skipped = 0;
+            for (var i = 0; i < selected.Count; i++)
+            {
+                var g = selected[i];
+                statusTxt.Text = $"({i + 1}/{selected.Count}) Procesando {g.Name}...";
+                try
+                {
+                    UpscalersResponse resp;
+                    if (uninstallMode)
+                    {
+                        resp = await runtime.SendAsync(UpscalersRequest.Uninstall(g.AppId, Experimental));
+                    }
+                    else
+                    {
+                        var gResp = await runtime.SendAsync(UpscalersRequest.Game(g.AppId));
+                        if (gResp.Status != UpscalersResponseStatus.Ok || gResp.Game is not { } gd || gd.AntiCheat || gd.Recipe is { Installable: false })
+                        {
+                            skipped++;
+                            bar.Value = i + 1;
+                            continue;
+                        }
+                        var t = TestedDefaults.For(gd, gpuFamily);
+                        var build = TestedDefaults.OpenBuild(gd, null, t) ?? gd.Preferred ?? gd.Builds.FirstOrDefault()?.Id;
+                        if (string.IsNullOrEmpty(build))
+                        {
+                            skipped++;
+                            bar.Value = i + 1;
+                            continue;
+                        }
+                        var model = gd.Builds.FirstOrDefault(b => b.Id == build)?.Models.FirstOrDefault();
+                        resp = await runtime.SendAsync(gd.InstallRequest(build, DefaultQuality, model, Experimental, false, null));
+                    }
+
+                    if (resp.Status == UpscalersResponseStatus.Ok && resp.Job is { } job)
+                    {
+                        while (true)
+                        {
+                            await Task.Delay(500);
+                            var jResp = await runtime.SendAsync(UpscalersRequest.Job());
+                            if (jResp.Job is null || jResp.Job.State != UpscalerJobStates.Running)
+                            {
+                                if (jResp.Job?.State == UpscalerJobStates.Done) done++;
+                                else skipped++;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        skipped++;
+                    }
+                }
+                catch
+                {
+                    skipped++;
+                }
+
+                bar.Value = i + 1;
+            }
+
+            statusTxt.Text = $"Finalizado: {done} completados, {skipped} omitidos.";
+            modeCombo.IsEnabled = true;
+            runBtn.IsEnabled = true;
+            await LoadOverviewAsync(reloadGame: true);
+        };
+
+        win.Content = root;
+        win.ShowDialog();
+    }
+}

@@ -1,0 +1,869 @@
+<Window x:Class="Escaladores.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Game Enhancer — Escaladores"
+        Icon="pack://application:,,,/app.ico"
+        Width="1100"
+        Height="780"
+        MinWidth="860"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgPrimaryBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Minimal Top Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BgSurfaceBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border CornerRadius="8"
+                            Width="34"
+                            Height="34"
+                            ClipToBounds="True"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            Margin="0,0,10,0">
+                        <Image Source="pack://application:,,,/logo.png" Stretch="UniformToFill"/>
+                    </Border>
+                    <TextBlock Text="Escaladores"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                    <Border Background="{StaticResource BgElevatedBrush}"
+                            CornerRadius="5"
+                            Padding="8,3"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="GpuBadgeText"
+                                   Text="GPU: ..."
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource AccentBrush}"
+                                   FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ConfigureLosslessButton"
+                            Content="🦆 Configurar Lossless"
+                            ToolTip="Configurar Lossless Scaling: iniciar con Windows, modo rendimiento y sin contador de FPS"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="ConfigureLosslessButton_Click"/>
+                    <Button x:Name="RefreshButton"
+                            Content="↻ Actualizar"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0"
+                            Click="RefreshButton_Click"/>
+                    <Button x:Name="TrayButton"
+                            Content="Bandeja"
+                            ToolTip="Minimizar a la bandeja del sistema manteniendo activos el aviso en el juego y el inyector"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="TrayButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Master-Detail Layout -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT COLUMN: Steam Deck EscaladoresSection List -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource BgSurfaceBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Section Header: "Juegos" + "Opciones" disclosure (like EscaladoresSection.tsx) -->
+                    <Grid Grid.Row="0" Margin="14,12,14,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="JUEGOS"
+                                   FontSize="11.5"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="ListOptionsToggleButton"
+                                Grid.Column="1"
+                                Content="⚙ Opciones ▾"
+                                Style="{StaticResource ChipButtonStyle}"
+                                Click="ListOptionsToggleButton_Click"/>
+                    </Grid>
+
+                    <!-- Collapsible List Options (Aviso en el juego + Gestionar varios juegos) -->
+                    <Border x:Name="ListOptionsPanel"
+                            Grid.Row="1"
+                            Style="{StaticResource CardBorderStyle}"
+                            Background="{StaticResource BgPrimaryBrush}"
+                            Margin="12,0,12,8"
+                            Padding="10"
+                            Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="InGameLabelText"
+                                       Text="Aviso en el juego"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,6"/>
+                            <Border Style="{StaticResource InsetBorderStyle}" Margin="0,0,0,10">
+                                <Grid x:Name="InGameRow"/>
+                            </Border>
+
+                            <TextBlock Text="Gestionar varios juegos"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,6"/>
+                            <Button x:Name="BulkButton"
+                                    Content="⚡ Instalar / Desinstalar en lote..."
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="BulkButton_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Search Box -->
+                    <Grid Grid.Row="2" Margin="12,0,12,6">
+                        <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged"/>
+                        <TextBlock x:Name="SearchPlaceholder"
+                                   Text="Buscar juego de Steam..."
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   IsHitTestVisible="False"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0"/>
+                    </Grid>
+
+                    <!-- Filter Chips + Legend (matching Steam Deck legend) -->
+                    <StackPanel Grid.Row="3" Margin="12,0,12,6">
+                        <Border Style="{StaticResource InsetBorderStyle}" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="FilterAllButton" Grid.Column="0" Content="Todos" Style="{StaticResource ChipButtonActiveStyle}" Tag="all" Click="FilterButton_Click"/>
+                                <Button x:Name="FilterInstalledButton" Grid.Column="1" Content="Instalados" Style="{StaticResource ChipButtonStyle}" Tag="installed" Click="FilterButton_Click"/>
+                                <Button x:Name="FilterEclipseButton" Grid.Column="2" Content="Eclipse" Style="{StaticResource ChipButtonStyle}" Tag="eclipse" Click="FilterButton_Click"/>
+                            </Grid>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="2,0,0,2">
+                            <TextBlock Text="● " Foreground="{StaticResource SuccessBrush}" FontSize="11"/>
+                            <TextBlock Text="Verificado" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,0,12,0"/>
+                            <TextBlock Text="◔ " Foreground="{StaticResource AccentBrush}" FontSize="11"/>
+                            <TextBlock Text="Pendiente" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,0,12,0"/>
+                            <TextBlock Text="🌙 " FontSize="11"/>
+                            <TextBlock Text="Eclipse" Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- List Status -->
+                    <TextBlock x:Name="ListStatusText"
+                               Grid.Row="4"
+                               Margin="14,0,14,6"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Visibility="Collapsed"/>
+
+                    <!-- Games List -->
+                    <ScrollViewer Grid.Row="5"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Padding="12,0,12,14">
+                        <StackPanel x:Name="GameListPanel"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT COLUMN: Steam Deck GameView.tsx Exact Order -->
+            <Grid Grid.Column="1">
+                <!-- Empty State -->
+                <StackPanel x:Name="EmptyStatePanel"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            MaxWidth="420">
+                    <TextBlock Text="🎮" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBlock Text="Selecciona un juego" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="EmptyIntroText"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- Game Detail Scroll Area -->
+                <ScrollViewer x:Name="DetailScrollViewer"
+                              Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="24,18">
+                    <StackPanel MaxWidth="680" HorizontalAlignment="Stretch">
+
+                        <!-- 1. Game Identity Header (GameView.tsx L778) -->
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="54"
+                                    Height="80"
+                                    CornerRadius="7"
+                                    Background="{StaticResource BgElevatedBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    ClipToBounds="True"
+                                    Margin="0,0,14,0">
+                                <Image x:Name="DetailCoverImage" Stretch="UniformToFill"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="DetailTitleText" FontSize="19" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="DetailSubtitleText" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 2. Main Status + Unified ModelPicker + Eclipse + Mods Card (GameView.tsx L787-872) -->
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <!-- StatusLine -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                    <TextBlock x:Name="StatusIconText" FontSize="15" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="StatusTitleText" FontSize="15" FontWeight="Bold" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <TextBlock x:Name="StatusSubText"
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,10"
+                                           Visibility="Collapsed"/>
+
+                                <!-- Unified ModelPicker (DLL | OptiScaler | HelixSR | Mako) -->
+                                <Border x:Name="ModelPickerHost"
+                                        Background="{StaticResource BgPrimaryBrush}"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10"
+                                        Margin="0,4,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="BuildLabelText"
+                                                   Text="Escalador"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="EngineComboBox"
+                                                  Margin="0,0,0,8"
+                                                  SelectionChanged="EngineComboBox_SelectionChanged"/>
+
+                                        <!-- Collapsible Model / Build Disclosure Row (like ModelPicker.tsx L118) -->
+                                        <Button x:Name="ModelDisclosureButton"
+                                                Style="{StaticResource OptionCardButtonStyle}"
+                                                Margin="0,0,0,4"
+                                                Click="ModelDisclosureButton_Click">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="SelectedModelSummaryText"
+                                                           FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock x:Name="ModelDisclosureChevron"
+                                                           Grid.Column="1"
+                                                           Text="▾"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Margin="8,0,0,0"/>
+                                            </Grid>
+                                        </Button>
+
+                                        <!-- Expanded Build List + OptiScaler Channel -->
+                                        <StackPanel x:Name="ModelDropdownPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                                            <StackPanel x:Name="ReleaseChannelPanel" Margin="0,0,0,8">
+                                                <TextBlock Text="Canal de OptiScaler"
+                                                           FontSize="11.5"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           Margin="2,0,0,4"/>
+                                                <Border Style="{StaticResource InsetBorderStyle}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button x:Name="ReleaseRecButton" Grid.Column="0" Content="Recomendada" Tag="recommended" Style="{StaticResource ChipButtonActiveStyle}" Click="ReleaseChannel_Click"/>
+                                                        <Button x:Name="ReleaseStableButton" Grid.Column="1" Content="Estable" Tag="stable" Style="{StaticResource ChipButtonStyle}" Margin="2,0,0,0" Click="ReleaseChannel_Click"/>
+                                                        <Button x:Name="ReleaseNightlyButton" Grid.Column="2" Content="Nightly" Tag="nightly" Style="{StaticResource ChipButtonStyle}" Margin="2,0,0,0" Click="ReleaseChannel_Click"/>
+                                                    </Grid>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel x:Name="BuildListPanel"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Eclipse Mod Row inside Main Card (GameView.tsx L841) -->
+                                <Border x:Name="EclipseCard"
+                                        Background="{StaticResource BgPrimaryBrush}"
+                                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        Padding="10"
+                                        Margin="0,8,0,0"
+                                        Visibility="Collapsed">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock x:Name="EclipseTitleText"
+                                                           Text="🌙 Mod de Optimización Eclipse"
+                                                           FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="EclipseCaptionText"
+                                                           FontSize="11.5"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="1"
+                                                    Background="{StaticResource BgElevatedBrush}"
+                                                    CornerRadius="5"
+                                                    Padding="8,3"
+                                                    VerticalAlignment="Center"
+                                                    Margin="8,0,0,0">
+                                                <TextBlock x:Name="EclipseStateText" FontSize="11.5" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </Grid>
+                                        <StackPanel x:Name="EclipseActionsPanel" Margin="0,6,0,0"/>
+                                        <TextBlock x:Name="EclipseStatusText"
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,6,0,0"
+                                                   Visibility="Collapsed"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- User Files & Mods inside Main Card (GameView.tsx L843-852) -->
+                                <StackPanel x:Name="NeedsPanel" Margin="0,8,0,0" Visibility="Collapsed"/>
+                                <StackPanel x:Name="ModHostPanel" Margin="0,8,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 3. Foreign Adopt, Notices, Wiki & Anti-Cheat (GameView.tsx L890-928) -->
+                        <Button x:Name="AdoptForeignButton"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,0,0,10"
+                                Visibility="Collapsed"
+                                Click="AdoptForeignButton_Click"/>
+
+                        <TextBlock x:Name="InjectText" Foreground="{StaticResource AccentBrush}" FontSize="12" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed"/>
+                        <TextBlock x:Name="NoticeText" Foreground="{StaticResource AccentBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed"/>
+                        <TextBlock x:Name="GameSettingsText" Foreground="{StaticResource WarnBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed"/>
+                        <TextBlock x:Name="InputHintText" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed"/>
+                        <TextBlock x:Name="HintText" Foreground="{StaticResource WarnBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="2,0,2,8" Visibility="Collapsed"/>
+
+                        <!-- Wiki Facts Card (GameView.tsx L914) -->
+                        <Border x:Name="WikiCard"
+                                Style="{StaticResource CardBorderStyle}"
+                                Margin="0,0,0,10"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="WikiStatusText"
+                                           Foreground="{StaticResource WarnBrush}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8"
+                                           Visibility="Collapsed"/>
+                                <Button x:Name="WikiOpenButton"
+                                        Content="📖 Abrir guía en la Wiki de OptiScaler"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Click="WikiOpenButton_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Anti-Cheat Warning & Confirm (GameView.tsx L917) -->
+                        <Border x:Name="AntiCheatPanel"
+                                Background="#2B1419"
+                                BorderBrush="{StaticResource DangerBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="12"
+                                Margin="0,0,0,10"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock x:Name="AntiCheatNoticeText"
+                                           Foreground="#FCA5A5"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,8"/>
+                                <CheckBox x:Name="AntiCheatCheckBox"
+                                          Checked="AntiCheatCheckBox_Changed"
+                                          Unchecked="AntiCheatCheckBox_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4A. Mako Spatial Scaling Controls (when Mode == Mako, GameView.tsx L931) -->
+                        <Border x:Name="MakoSpatialCard"
+                                Style="{StaticResource CardBorderStyle}"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="ESCALADO ESPACIAL (MAKO / LOSSLESS SCALING)"
+                                           FontSize="11.5"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,0,8"/>
+                                <TextBlock Text="En Windows, los ajustes de escalado espacial de Mako se aplican de forma nativa a través de Lossless Scaling (LS1 / FSR / NIS / SGSR)."
+                                           FontSize="12"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Tipo de escalador espacial" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="MakoScalingTypeComboBox" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Factor de escalado" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <Slider x:Name="MakoScaleFactorSlider" Minimum="1.0" Maximum="2.0" TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="LsfgSlider_Changed"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="MakoScaleFactorText" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,4" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="52"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Nitidez" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <Slider x:Name="MakoSharpnessSlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="LsfgSlider_Changed"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="MakoSharpnessText" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,4" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="MakoSpatialActivateButton"
+                                            Grid.Column="0"
+                                            Content="Activar Mako (Escalado Espacial)"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Click="MakoSpatialActivateButton_Click"/>
+                                    <Button x:Name="MakoSpatialDeactivateButton"
+                                            Grid.Column="1"
+                                            Content="Desactivar"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            Visibility="Collapsed"
+                                            Click="MakoSpatialDeactivateButton_Click"/>
+                                </Grid>
+                                <TextBlock x:Name="MakoSpatialStatusText"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"
+                                           Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 4B. Quality SegmentRow (when Mode != Mako, GameView.tsx L935) -->
+                        <StackPanel x:Name="QualityCard" Margin="0,0,0,12">
+                            <TextBlock x:Name="QualityLabelText"
+                                       Text="CALIDAD"
+                                       FontSize="11.5"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="2,0,0,6"/>
+                            <Border x:Name="QualityHost" Style="{StaticResource InsetBorderStyle}">
+                                <Grid x:Name="QualityRow"/>
+                            </Border>
+                            <Border x:Name="UseGameQualityCard"
+                                    Style="{StaticResource CardBorderStyle}"
+                                    Padding="10,8"
+                                    Margin="0,6,0,0">
+                                <StackPanel>
+                                    <CheckBox x:Name="UseGameQualityCheckBox"
+                                              Content="Usar la calidad del juego"
+                                              FontWeight="SemiBold"
+                                              Checked="UseGameQualityCheckBox_Changed"
+                                              Unchecked="UseGameQualityCheckBox_Changed"/>
+                                    <TextBlock Text="OptiScaler respeta el ajuste de calidad del menú del juego sin forzar la escala."
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="22,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 4C. Image Controls (Sharpness & INT8, GameView.tsx L960) -->
+                        <Border x:Name="ImageCard"
+                                Style="{StaticResource CardBorderStyle}"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="IMAGEN"
+                                           FontSize="11.5"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,0,0,8"/>
+                                <CheckBox x:Name="SharpnessCheckBox" Margin="0,0,0,6"/>
+                                <Grid x:Name="SharpnessRow" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="48"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="SharpnessSlider"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            IsSnapToTickEnabled="True"
+                                            TickFrequency="1"
+                                            VerticalAlignment="Center"
+                                            ValueChanged="SharpnessSlider_ValueChanged"/>
+                                    <TextBlock x:Name="SharpnessValueText"
+                                               Grid.Column="1"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Grid>
+
+                                <TextBlock x:Name="Int8LabelText"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="12"
+                                           Margin="0,0,0,4"/>
+                                <ComboBox x:Name="Int8ComboBox" Margin="0,0,0,10"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ImageApplyButton"
+                                            Grid.Column="0"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Click="ImageApplyButton_Click"/>
+                                    <Button x:Name="ImageRestoreButton"
+                                            Grid.Column="1"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="8,0,0,0"
+                                            Click="ImageRestoreButton_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 5. Primary Action Area + Progress + Result (GameView.tsx L970) -->
+                        <StackPanel x:Name="PrimaryActionArea" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="ActionButton"
+                                        Grid.Column="0"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        FontSize="14"
+                                        Click="ActionButton_Click"/>
+                                <Button x:Name="ApplyQualityButton"
+                                        Grid.Column="1"
+                                        Content="Guardar calidad"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Margin="8,0,0,0"
+                                        Visibility="Collapsed"
+                                        Click="ApplySettingsButton_Click"/>
+                            </Grid>
+
+                            <Border x:Name="ProgressPanel"
+                                    Style="{StaticResource CardBorderStyle}"
+                                    Margin="0,10,0,0"
+                                    Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="ProgressText"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,0,0,8"/>
+                                    <ProgressBar x:Name="ProgressBar" Minimum="0" Maximum="1" Margin="0,0,0,10"/>
+                                    <Button x:Name="CancelJobButton"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Left"
+                                            Click="CancelJobButton_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="ResultText"
+                                       FontWeight="Medium"
+                                       TextWrapping="Wrap"
+                                       Margin="2,8,2,0"
+                                       Visibility="Collapsed"/>
+                        </StackPanel>
+
+                        <!-- 6. UNIFIED FRAME GENERATION SECTION (FrameGenRow.tsx, GameView.tsx L1025) -->
+                        <Border x:Name="FrameGenCard"
+                                Style="{StaticResource CardBorderStyle}"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="GENERACIÓN DE FRAMES"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center"/>
+                                    <Button x:Name="LaunchLosslessButton"
+                                            Grid.Column="1"
+                                            Content="Abrir Lossless Scaling"
+                                            Style="{StaticResource ChipButtonStyle}"
+                                            Click="LaunchLosslessButton_Click"/>
+                                </Grid>
+
+                                <!-- Frame Generation Picker: Off | Lossless Scaling -->
+                                <ComboBox x:Name="UnifiedFgComboBox"
+                                          Margin="0,0,0,8"
+                                          SelectionChanged="UnifiedFgComboBox_SelectionChanged"/>
+
+                                <!-- Lossless Scaling FG Controls -->
+                                <StackPanel x:Name="LsfgMakoFgPanel" Visibility="Collapsed" Margin="0,2,0,0">
+                                    <TextBlock x:Name="LsfgStatusBadgeText"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,8"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel x:Name="LsfgTypePanel" Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="Versión de LSFG" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="LsfgTypeComboBox"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="Modo" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="LsfgModeComboBox" SelectionChanged="LsfgCombo_Changed"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel x:Name="LsfgFixedPanel" Margin="0,0,0,8">
+                                        <TextBlock Text="Multiplicador" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="LsfgMultiplierComboBox"/>
+                                    </StackPanel>
+
+                                    <Grid x:Name="LsfgAdaptivePanel" Margin="0,0,0,8" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="60"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="FPS objetivo" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                            <Slider x:Name="LsfgTargetFpsSlider" Minimum="30" Maximum="240" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="LsfgSlider_Changed"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="LsfgTargetFpsText" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,4" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+                                    </Grid>
+
+                                    <TextBlock Text="Escala de flujo (Flow Scale)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="LsfgFlowPresetComboBox" Margin="0,0,0,6" SelectionChanged="LsfgFlowPreset_Changed"/>
+                                    <Grid x:Name="LsfgFlowManualPanel" Margin="0,0,0,8" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="52"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Slider x:Name="LsfgFlowSlider" Minimum="25" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="LsfgSlider_Changed"/>
+                                        <TextBlock x:Name="LsfgFlowValueText" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Grid>
+
+                                    <WrapPanel Margin="0,2,0,10">
+                                        <CheckBox x:Name="LsfgPerformanceCheckBox" Content="Modo rendimiento" Margin="0,0,16,4"/>
+                                        <CheckBox x:Name="LsfgHdrCheckBox" Content="Soporte HDR" Margin="0,0,16,4"/>
+                                        <CheckBox x:Name="LsfgAutoScaleCheckBox" Content="Auto-escalar al abrir" Margin="0,0,0,4"/>
+                                    </WrapPanel>
+
+                                    <Button x:Name="SaveLsfgMakoButton"
+                                            Content="Guardar y sincronizar con Lossless Scaling"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            HorizontalAlignment="Stretch"
+                                            Click="SaveLsfgMakoButton_Click"/>
+                                    <TextBlock x:Name="LsfgSaveStatusText"
+                                               FontSize="12"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"
+                                               Visibility="Collapsed"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 7. ADVANCED SECTION (Fold at bottom, GameView.tsx L1052) -->
+                        <Expander x:Name="AdvancedExpander"
+                                  Header="Avanzado"
+                                  Expanded="AdvancedExpander_Expanded"
+                                  Collapsed="AdvancedExpander_Collapsed"
+                                  Margin="0,0,0,24">
+                            <StackPanel Margin="0,10,0,0">
+                                <TextBlock x:Name="AdvancedExeText" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="AdvancedApisText" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                                <!-- Restore Foreign Backup -->
+                                <Button x:Name="RestoreForeignButton"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Margin="0,0,0,10"
+                                        Visibility="Collapsed"
+                                        Click="RestoreForeignButton_Click"/>
+
+                                <!-- Live Tools & Screenshot Comparison -->
+                                <TextBlock Text="En juego y comparativa" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button x:Name="SendInsertButton" Content="⌨ Menú OptiScaler (Insert 3s)" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" Click="SendInsertButton_Click"/>
+                                    <Button x:Name="CaptureFrameButton" Content="📷 Capturar (3s)" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6" Click="CaptureFrameButton_Click"/>
+                                    <Button x:Name="CompareCapturesButton" Content="🔀 Comparar" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="CompareCapturesButton_Click"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="LiveToolsStatusText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+
+                                <!-- Verify & Diagnose -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <Button x:Name="VerifyButton" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="VerifyButton_Click"/>
+                                    <Button x:Name="DiagnoseButton" Content="Diagnóstico" Style="{StaticResource SecondaryButtonStyle}" Click="DiagnoseButton_Click"/>
+                                </StackPanel>
+
+                                <!-- Custom Exe Editor -->
+                                <TextBlock x:Name="ExeLabelText" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ExeTextBox" Grid.Column="0"/>
+                                    <Button x:Name="ExeSaveButton" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="ExeSaveButton_Click"/>
+                                    <Button x:Name="ExeAutoButton" Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="ExeAutoButton_Click"/>
+                                </Grid>
+
+                                <!-- Optional User Sources -->
+                                <StackPanel x:Name="SourcesPanel" Margin="0,0,0,14" Visibility="Collapsed"/>
+
+                                <!-- OptiScaler.ini Editor -->
+                                <StackPanel x:Name="IniPanel" Visibility="Collapsed">
+                                    <Separator Background="{StaticResource BorderSubtleBrush}" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="IniTitleText" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="IniKeyLabelText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <TextBox x:Name="IniKeyTextBox" Margin="0,0,0,4" TextChanged="IniKeyTextBox_TextChanged"/>
+                                    <TextBlock x:Name="IniHintText" FontSize="12" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+                                    <TextBlock x:Name="IniValueLabelText" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="IniValueTextBox" Grid.Column="0"/>
+                                        <Button x:Name="IniSaveButton" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="IniSaveButton_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Expander>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Custom Dark In-App Modal Overlay (replaces Win32 MessageBox) -->
+        <Grid x:Name="AppDialogOverlay"
+              Grid.RowSpan="2"
+              Background="#AA070A0F"
+              Visibility="Collapsed"
+              MouseLeftButtonDown="AppDialogBackdrop_MouseDown">
+            <Border Background="{StaticResource BgSurfaceBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="22,20"
+                    MaxWidth="440"
+                    MinWidth="340"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MouseLeftButtonDown="AppDialogCard_MouseDown">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.55" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <Border x:Name="AppDialogIconBadge"
+                                Width="34"
+                                Height="34"
+                                CornerRadius="8"
+                                Background="{StaticResource AccentBgBrush}"
+                                BorderBrush="{StaticResource AccentBrush}"
+                                BorderThickness="1"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="AppDialogIconText"
+                                       Text="✓"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="AppDialogTitleText"
+                                   Text=""
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="AppDialogBodyText"
+                               Text=""
+                               FontSize="13"
+                               LineHeight="20"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,18"/>
+
+                    <Button x:Name="AppDialogOkButton"
+                            Content="Aceptar"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Right"
+                            MinWidth="110"
+                            Click="AppDialogOkButton_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AudioConnectFailed" xml:space="preserve">
+    <value>Keine Verbindung zur Audiosteuerung möglich</value>
+  </data>
+  <data name="AudioNoDefault" xml:space="preserve">
+    <value>Es gibt kein Standard-Audiogerät</value>
+  </data>
+  <data name="BatteryLabel.Text" xml:space="preserve">
+    <value>Akku</value>
+  </data>
+  <data name="BrightnessAvailable" xml:space="preserve">
+    <value>Integriertes Display verfügbar</value>
+  </data>
+  <data name="BrightnessChecking" xml:space="preserve">
+    <value>Integriertes Display wird geprüft…</value>
+  </data>
+  <data name="BrightnessControlFailed" xml:space="preserve">
+    <value>Helligkeit des integrierten Displays konnte nicht gesteuert werden</value>
+  </data>
+  <data name="BrightnessLabel.Text" xml:space="preserve">
+    <value>Helligkeit</value>
+  </data>
+  <data name="BrightnessMismatch" xml:space="preserve">
+    <value>Die Änderung stimmt nicht mit dem gelesenen Wert überein</value>
+  </data>
+  <data name="BrightnessPermission" xml:space="preserve">
+    <value>Windows hat die Berechtigung zur Helligkeitssteuerung verweigert</value>
+  </data>
+  <data name="BrightnessReadFailed" xml:space="preserve">
+    <value>Helligkeit des integrierten Displays konnte nicht gelesen werden</value>
+  </data>
+  <data name="BrightnessSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve">
+    <value>Stellt die tatsächliche Helligkeit des integrierten Displays ein und bestätigt den von Windows gelesenen Prozentwert</value>
+  </data>
+  <data name="BrightnessSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Helligkeit des integrierten Displays</value>
+  </data>
+  <data name="BrightnessStatus.Text" xml:space="preserve">
+    <value>Integriertes Display wird geprüft…</value>
+  </data>
+  <data name="BrightnessUnavailable" xml:space="preserve">
+    <value>Helligkeit des integrierten Displays nicht verfügbar</value>
+  </data>
+  <data name="CapabilityAbsent" xml:space="preserve">
+    <value>Nicht gefunden</value>
+  </data>
+  <data name="CapabilityAsusAtkacpi" xml:space="preserve">
+    <value>ASUS-ATKACPI-Schnittstelle</value>
+  </data>
+  <data name="CapabilityLenovoFan" xml:space="preserve">
+    <value>Lenovo-Lüfter-WMI</value>
+  </data>
+  <data name="CapabilityLenovoGameZone" xml:space="preserve">
+    <value>Lenovo-GameZone-WMI</value>
+  </data>
+  <data name="CapabilityLenovoOther" xml:space="preserve">
+    <value>Lenovo-Leistungs-WMI</value>
+  </data>
+  <data name="CapabilityMsiAcpi" xml:space="preserve">
+    <value>MSI_ACPI-WMI</value>
+  </data>
+  <data name="CapabilityPresent" xml:space="preserve">
+    <value>Verfügbar</value>
+  </data>
+  <data name="CapabilityRivalArmoury" xml:space="preserve">
+    <value>Armoury Crate</value>
+  </data>
+  <data name="CapabilityRivalIntelDtt" xml:space="preserve">
+    <value>Intel-Wärmemanagement</value>
+  </data>
+  <data name="CapabilityRivalLegionSpace" xml:space="preserve">
+    <value>Legion Space</value>
+  </data>
+  <data name="CapabilityRivalMsiCenter" xml:space="preserve">
+    <value>MSI Center M</value>
+  </data>
+  <data name="CapabilityRowFormat" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="CapabilitySensorDriver" xml:space="preserve">
+    <value>Sensortreiber (PawnIO)</value>
+  </data>
+  <data name="CapabilityService" xml:space="preserve">
+    <value>Panel-de-Control-Dienst</value>
+  </data>
+  <data name="ConnectionStatus.Text" xml:space="preserve">
+    <value>Verbindung zur Hardware wird hergestellt…</value>
+  </data>
+  <data name="CpuLoadValue.Text" xml:space="preserve">
+    <value>Last —</value>
+  </data>
+  <data name="DeviceName.Text" xml:space="preserve">
+    <value>Gerät wird gesucht…</value>
+  </data>
+  <data name="DeviceUnrecognized" xml:space="preserve">
+    <value>Nicht erkanntes Gerät</value>
+  </data>
+  <data name="DiagnosticsLoading" xml:space="preserve">
+    <value>Gerät wird geprüft…</value>
+  </data>
+  <data name="DiagnosticsToggle.Content" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="DiagnosticsToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Gerätediagnose ein- oder ausblenden</value>
+  </data>
+  <data name="DiagnosticsUnavailable" xml:space="preserve">
+    <value>Diagnose konnte nicht gelesen werden</value>
+  </data>
+  <data name="GpuLoadValue.Text" xml:space="preserve">
+    <value>Last —</value>
+  </data>
+  <data name="LoadFormat" xml:space="preserve">
+    <value>Last {0}</value>
+  </data>
+  <data name="MuteAvailable" xml:space="preserve">
+    <value>Stummschaltung verfügbar</value>
+  </data>
+  <data name="MuteChecking" xml:space="preserve">
+    <value>Stummschaltung wird geprüft…</value>
+  </data>
+  <data name="MuteLabel.Text" xml:space="preserve">
+    <value>Stumm</value>
+  </data>
+  <data name="MutePermission" xml:space="preserve">
+    <value>Windows benötigt eine Berechtigung zum Stummschalten</value>
+  </data>
+  <data name="MuteReadFailed" xml:space="preserve">
+    <value>Stummschaltung konnte nicht gelesen werden</value>
+  </data>
+  <data name="MuteStatus.Text" xml:space="preserve">
+    <value>Stummschaltung wird geprüft…</value>
+  </data>
+  <data name="MuteToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve">
+    <value>Schaltet das Standard-Audiogerät stumm oder laut und prüft den zurückgelesenen Zustand</value>
+  </data>
+  <data name="MuteToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Systemaudio stummschalten</value>
+  </data>
+  <data name="PowerAc" xml:space="preserve">
+    <value>Am Netzteil</value>
+  </data>
+  <data name="PowerBattery" xml:space="preserve">
+    <value>Akkubetrieb</value>
+  </data>
+  <data name="ReadingDriverMissing" xml:space="preserve">
+    <value>Sensortreiber fehlt</value>
+  </data>
+  <data name="ReadingElevation" xml:space="preserve">
+    <value>Administratorrechte nötig</value>
+  </data>
+  <data name="ReadingFault" xml:space="preserve">
+    <value>Lesefehler</value>
+  </data>
+  <data name="ReadingNoData" xml:space="preserve">
+    <value>Keine Daten</value>
+  </data>
+  <data name="ReadingPermission" xml:space="preserve">
+    <value>Berechtigung nötig</value>
+  </data>
+  <data name="ReadingServiceNotRunning" xml:space="preserve">
+    <value>Der Panel-de-Control-Dienst läuft nicht</value>
+  </data>
+  <data name="ReadingServiceUnavailable" xml:space="preserve">
+    <value>Der Panel-de-Control-Dienst antwortet nicht</value>
+  </data>
+  <data name="RefreshButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Telemetrie, Leistung, Helligkeit und Lautstärke aktualisieren</value>
+  </data>
+  <data name="RivalNotRunning" xml:space="preserve">
+    <value>Läuft nicht</value>
+  </data>
+  <data name="RivalRunning" xml:space="preserve">
+    <value>Läuft</value>
+  </data>
+  <data name="StatusApplying" xml:space="preserve">
+    <value>Wird angewendet und geprüft…</value>
+  </data>
+  <data name="StatusNotVerified" xml:space="preserve">
+    <value>Die Änderung konnte nicht geprüft werden</value>
+  </data>
+  <data name="StatusRejected" xml:space="preserve">
+    <value>Windows hat die Änderung abgelehnt</value>
+  </data>
+  <data name="StatusVerified" xml:space="preserve">
+    <value>Änderung angewendet und geprüft</value>
+  </data>
+  <data name="VolumeAvailable" xml:space="preserve">
+    <value>Standard-Audiogerät verfügbar</value>
+  </data>
+  <data name="VolumeLabel.Text" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="VolumePermission" xml:space="preserve">
+    <value>Windows benötigt eine Berechtigung zur Audiosteuerung</value>
+  </data>
+  <data name="VolumeSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve">
+    <value>Stellt die Lautstärke des Standard-Audiogeräts ein</value>
+  </data>
+  <data name="VolumeSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Systemlautstärke</value>
+  </data>
+  <data name="VolumeStatus.Text" xml:space="preserve">
+    <value>Standard-Audiogerät wird geprüft…</value>
+  </data>
+  <data name="ExperimentalTdpLabel.Text" xml:space="preserve"><value>Experimentelle Steuerung</value></data>
+  <data name="ExperimentalTdpToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Aktiviert experimentelle TDP-Schreibvorgänge ausdrücklich für diese Dienstsitzung</value></data>
+  <data name="ExperimentalTdpToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Experimentelle TDP-Schreibfreigabe</value></data>
+  <data name="ManufacturerRecoveryHint.Text" xml:space="preserve"><value>Hersteller-Wiederherstellung nicht geprüft: Windows neu starten oder Armoury Crate erneut öffnen, um die Steuerung zurückzugeben.</value></data>
+  <data name="PowerApplied" xml:space="preserve"><value>Angewendet und bestätigt</value></data>
+  <data name="PowerArmouryConflict" xml:space="preserve"><value>Armoury Crate vor einer Änderung des Leistungslimits schließen</value></data>
+  <data name="PowerAvailable" xml:space="preserve"><value>Experimentelle Schreibvorgänge sind bereit</value></data>
+  <data name="PowerChecking" xml:space="preserve"><value>Experimentelle Leistungssteuerung wird geprüft…</value></data>
+  <data name="PowerLabel.Text" xml:space="preserve"><value>Leistungslimit</value></data>
+  <data name="PowerLimits.Text" xml:space="preserve"><value>—</value></data>
+  <data name="PowerLimitsFormat" xml:space="preserve"><value>{0}–{1} W</value></data>
+  <data name="PowerOptInDisabled" xml:space="preserve"><value>Experimentelle Schreibvorgänge sind aus</value></data>
+  <data name="PowerPresetAutomation" xml:space="preserve"><value>Experimentelle TDP auf {0} Watt setzen</value></data>
+  <data name="PowerReadbackHint.Text" xml:space="preserve"><value>Die Bestätigung des Limits ist auf diesem Gerät noch nicht validiert.</value></data>
+  <data name="PowerRejected" xml:space="preserve"><value>Die Firmware hat die Leistungsänderung abgelehnt</value></data>
+  <data name="PowerServiceUnavailable" xml:space="preserve"><value>Experimentelle Leistungssteuerung ist nicht verfügbar</value></data>
+  <data name="PowerSourceUnknown" xml:space="preserve"><value>Der aktuelle Netz- oder Akkustatus konnte nicht gelesen werden</value></data>
+  <data name="PowerStatus.Text" xml:space="preserve"><value>Experimentelle Leistungssteuerung wird geprüft…</value></data>
+  <data name="PowerUnsupported" xml:space="preserve"><value>Nur im Profil ROG Xbox Ally X verfügbar</value></data>
+  <data name="PowerUnverifiable" xml:space="preserve"><value>Gesendet, aber vom Gerät nicht bestätigt</value></data>
+  <data name="AccentLabel.Text" xml:space="preserve">
+    <value>Akzentfarbe</value>
+  </data>
+  <data name="AccentSwatchAutomation" xml:space="preserve">
+    <value>Akzentfarbe {0} von {1}</value>
+  </data>
+  <data name="PowerZoneSave" xml:space="preserve">
+    <value>Sparen</value>
+  </data>
+  <data name="PowerZoneEco" xml:space="preserve">
+    <value>Eco</value>
+  </data>
+  <data name="PowerZoneBalanced" xml:space="preserve">
+    <value>Ausgewogen</value>
+  </data>
+  <data name="PowerZoneHot" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="PowerZoneTurbo" xml:space="preserve">
+    <value>Turbo</value>
+  </data>
+  <data name="PowerDrawOnAc" xml:space="preserve">
+    <value>Am Netzteil: Verbrauch wird nur im Akkubetrieb gemessen</value>
+  </data>
+  <data name="PowerDrawPending" xml:space="preserve">
+    <value>Warte auf den Akkuwert</value>
+  </data>
+  <data name="PowerDrawOnBattery" xml:space="preserve">
+    <value>Akkubetrieb</value>
+  </data>
+  <data name="PowerDrawRemainingFormat" xml:space="preserve">
+    <value>Akkubetrieb · noch {0} h {1:00} min</value>
+  </data>
+  <data name="PowerModeBestEfficiency" xml:space="preserve">
+    <value>Beste Energieeffizienz</value>
+  </data>
+  <data name="PowerModeBalanced" xml:space="preserve">
+    <value>Ausbalanciert</value>
+  </data>
+  <data name="PowerModeBetterPerformance" xml:space="preserve">
+    <value>Bessere Leistung</value>
+  </data>
+  <data name="PowerModeBestPerformance" xml:space="preserve">
+    <value>Beste Leistung</value>
+  </data>
+  <data name="PowerModeEffectiveFormat" xml:space="preserve">
+    <value>Aktuell {0}</value>
+  </data>
+  <data name="HeroBattery" xml:space="preserve"><value>Akku</value></data>
+  <data name="NavPower" xml:space="preserve"><value>Leistung</value></data>
+  <data name="NavPowerDesc" xml:space="preserve"><value>Leistung und Energieverbrauch des Geräts.</value></data>
+  <data name="NavSystem" xml:space="preserve"><value>System</value></data>
+  <data name="NavSystemDesc" xml:space="preserve"><value>Allgemeine Systemsteuerung und Status.</value></data>
+  <data name="NavDisplay" xml:space="preserve"><value>Bildschirm</value></data>
+  <data name="NavDisplayDesc" xml:space="preserve"><value>Verfügbare Bild- und Anzeigeeinstellungen.</value></data>
+  <data name="NavFans" xml:space="preserve"><value>Lüfter</value></data>
+  <data name="NavFansDesc" xml:space="preserve"><value>Temperaturstatus und verfügbare Lüfteroptionen.</value></data>
+  <data name="NavAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="NavAudioDesc" xml:space="preserve"><value>Verfügbare Audiosteuerung.</value></data>
+  <data name="NavControllers" xml:space="preserve"><value>Controller</value></data>
+  <data name="NavControllersDesc" xml:space="preserve"><value>Controllerstatus und verfügbare Optionen.</value></data>
+  <data name="NavHud" xml:space="preserve"><value>HUD</value></data>
+  <data name="NavHudDesc" xml:space="preserve"><value>Informationen und Layout der Spielanzeige.</value></data>
+  <data name="NavLaunch" xml:space="preserve"><value>Startoptionen</value></data>
+  <data name="NavLaunchDesc" xml:space="preserve"><value>Spielstart und Kompatibilität.</value></data>
+  <data name="NavCleaner" xml:space="preserve"><value>Bereinigung</value></data>
+  <data name="NavCleanerDesc" xml:space="preserve"><value>Prüfe und bereinige den von Steam belegten Speicher.</value></data>
+  <data name="NavThemes" xml:space="preserve"><value>Themes</value></data>
+  <data name="NavThemesDesc" xml:space="preserve"><value>Erscheinungsbild des Kontrollzentrums.</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="NavSettingsDesc" xml:space="preserve"><value>Anpassung, Updates und Informationen.</value></data>
+  <data name="BlockTdpTitle" xml:space="preserve"><value>Leistungslimit</value></data>
+  <data name="BlockTdpDesc" xml:space="preserve"><value>Stellt die Prozessorleistung ein.</value></data>
+  <data name="BlockEnergyTitle" xml:space="preserve"><value>Energie</value></data>
+  <data name="BlockEnergyDesc" xml:space="preserve"><value>Verbrauch, Ladung und Geräteaktivität.</value></data>
+  <data name="BlockSteamPerformanceTitle" xml:space="preserve"><value>Spielleistung</value></data>
+  <data name="BlockSteamPerformanceDesc" xml:space="preserve"><value>FPS-Limit, Bildwiederholrate und Einstellungen pro Spiel.</value></data>
+  <data name="BlockAutoTdpTitle" xml:space="preserve"><value>Automatische TDP</value></data>
+  <data name="BlockAutoTdpDesc" xml:space="preserve"><value>Passt die Leistung selbst anhand der FPS an.</value></data>
+  <data name="BlockEcoTitle" xml:space="preserve"><value>Eco-Modus</value></data>
+  <data name="BlockEcoDesc" xml:space="preserve"><value>Senkt Verbrauch und Lautstärke, wenn keine Leistung nötig ist.</value></data>
+  <data name="BlockBatteryTitle" xml:space="preserve"><value>Akku</value></data>
+  <data name="BlockBatteryDesc" xml:space="preserve"><value>Ladestand, Zustand und Ladelimit.</value></data>
+  <data name="BlockCpuTitle" xml:space="preserve"><value>CPU</value></data>
+  <data name="BlockCpuDesc" xml:space="preserve"><value>Kerne, SMT und Boost des Prozessors.</value></data>
+  <data name="BlockGpuTitle" xml:space="preserve"><value>GPU-Takt</value></data>
+  <data name="BlockGpuDesc" xml:space="preserve"><value>Fixiert oder begrenzt den Grafiktakt.</value></data>
+  <data name="BlockBrightnessTitle" xml:space="preserve"><value>Helligkeit</value></data>
+  <data name="BlockBrightnessDesc" xml:space="preserve"><value>Helligkeit des integrierten Displays.</value></data>
+  <data name="BlockVolumeTitle" xml:space="preserve"><value>Lautstärke</value></data>
+  <data name="BlockVolumeDesc" xml:space="preserve"><value>Systemlautstärke und Stummschaltung.</value></data>
+  <data name="BlockRgbTitle" xml:space="preserve"><value>RGB-Beleuchtung</value></data>
+  <data name="BlockRgbDesc" xml:space="preserve"><value>Farbe und Effekte der Controller-Beleuchtung.</value></data>
+  <data name="BlockOledTitle" xml:space="preserve"><value>OLED-Look</value></data>
+  <data name="BlockOledDesc" xml:space="preserve"><value>Tiefere Schwarztöne und lebendigere Farben.</value></data>
+  <data name="BlockColorTitle" xml:space="preserve"><value>Farbe</value></data>
+  <data name="BlockColorDesc" xml:space="preserve"><value>Kalibrierung und Farbstimmungen.</value></data>
+  <data name="BlockHdrTitle" xml:space="preserve"><value>HDR</value></data>
+  <data name="BlockHdrDesc" xml:space="preserve"><value>Schaltet HDR ein und passt es an.</value></data>
+  <data name="BlockNightTitle" xml:space="preserve"><value>Nachtmodus</value></data>
+  <data name="BlockNightDesc" xml:space="preserve"><value>Wärmeres Licht für die Augen.</value></data>
+  <data name="BlockFanRpmTitle" xml:space="preserve"><value>Lüfter</value></data>
+  <data name="BlockFanRpmDesc" xml:space="preserve"><value>Drehzahl jedes Lüfters.</value></data>
+  <data name="BlockTempsTitle" xml:space="preserve"><value>Temperaturen</value></data>
+  <data name="BlockTempsDesc" xml:space="preserve"><value>Temperatur und Last von CPU und GPU.</value></data>
+  <data name="BlockFanCurveTitle" xml:space="preserve"><value>Lüfterkurve</value></data>
+  <data name="BlockFanCurveDesc" xml:space="preserve"><value>Legt fest, wie der Lüfter mit der Temperatur steigt.</value></data>
+  <data name="BlockEqualizerTitle" xml:space="preserve"><value>Equalizer</value></data>
+  <data name="BlockEqualizerDesc" xml:space="preserve"><value>Passt Bässe, Mitten und Höhen an.</value></data>
+  <data name="BlockControllerManagerTitle" xml:space="preserve"><value>Controller-Verwaltung</value></data>
+  <data name="BlockControllerManagerDesc" xml:space="preserve"><value>Wer den Controller steuert und in welchem Modus.</value></data>
+  <data name="BlockRemapTitle" xml:space="preserve"><value>Neubelegung</value></data>
+  <data name="BlockRemapDesc" xml:space="preserve"><value>Ändert die Funktion jeder Taste.</value></data>
+  <data name="BlockControllerSettingsTitle" xml:space="preserve"><value>Controller-Einstellungen</value></data>
+  <data name="BlockControllerSettingsDesc" xml:space="preserve"><value>Empfindlichkeit, Totzonen und Vibration.</value></data>
+  <data name="BlockMagicModulesTitle" xml:space="preserve"><value>Magic Modules</value></data>
+  <data name="BlockMagicModulesDesc" xml:space="preserve"><value>Wechselmodule von AYANEO.</value></data>
+  <data name="BlockHudOverlayTitle" xml:space="preserve"><value>HUD im Spiel</value></data>
+  <data name="BlockHudOverlayDesc" xml:space="preserve"><value>FPS, Temperaturen und Verbrauch über dem Spiel.</value></data>
+  <data name="BlockLaunchOptionsTitle" xml:space="preserve"><value>Startoptionen</value></data>
+  <data name="BlockLaunchOptionsDesc" xml:space="preserve"><value>Startoptionen pro Spiel.</value></data>
+  <data name="BlockSteamCacheTitle" xml:space="preserve"><value>Steam-Cache</value></data>
+  <data name="BlockSteamCacheDesc" xml:space="preserve"><value>Shader-Cache prüfen und freigeben.</value></data>
+  <data name="BlockAccentTitle" xml:space="preserve"><value>Akzentfarbe</value></data>
+  <data name="BlockAccentDesc" xml:space="preserve"><value>Die Farbe, die die ganze Oberfläche begleitet.</value></data>
+  <data name="BlockDiagnosticsTitle" xml:space="preserve"><value>Diagnose</value></data>
+  <data name="BlockDiagnosticsDesc" xml:space="preserve"><value>Was der Dienst auf diesem Gerät erkennt.</value></data>
+  <data name="BlockReportsTitle" xml:space="preserve"><value>Berichte</value></data>
+  <data name="BlockReportsDesc" xml:space="preserve"><value>Einen Bericht senden, wenn etwas fehlschlägt.</value></data>
+  <data name="BlockUpdatesTitle" xml:space="preserve"><value>Updates</value></data>
+  <data name="BlockUpdatesDesc" xml:space="preserve"><value>Neue Versionen suchen und installieren.</value></data>
+  <data name="BlockPending" xml:space="preserve"><value>Kommt für Windows</value></data>
+  <data name="TdpUnconfirmed" xml:space="preserve"><value>Nicht bestätigt</value></data>
+  <data name="PowerDrawNowFormat" xml:space="preserve"><value>Aktueller Verbrauch {0:0.0} W</value></data>
+  <data name="TdpSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Experimentelles Leistungslimit</value></data>
+  <data name="TdpSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve"><value>Wählt die Leistung und wendet sie nach Bestätigung durch das Gerät an</value></data>
+  <data name="RefreshRateLabel" xml:space="preserve"><value>Bildwiederholrate</value></data>
+  <data name="RefreshRateUnavailable" xml:space="preserve"><value>Die Bildwiederholrate konnte nicht gelesen werden</value></data>
+  <data name="RefreshRateAutomation" xml:space="preserve"><value>Display auf {0} Hz umstellen</value></data>
+  <data name="FanOne" xml:space="preserve"><value>Lüfter 1</value></data>
+  <data name="FanTwo" xml:space="preserve"><value>Lüfter 2</value></data>
+  <data name="CpuBoostLabel.Text" xml:space="preserve"><value>Prozessor-Boost</value></data>
+  <data name="CpuBoostToggle.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Prozessor-Boost</value></data>
+  <data name="CpuMaximumStateLabel.Text" xml:space="preserve"><value>Maximale Leistung</value></data>
+  <data name="CpuMaximumStateSlider.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Maximaler Prozessorzustand</value></data>
+  <data name="CpuWindowsNote" xml:space="preserve"><value>SMT und aktive Kerne lassen sich unter Windows nur im BIOS ändern.</value></data>
+  <data name="CpuPermissionRequired" xml:space="preserve"><value>Windows erlaubt keine Änderung des Energieplans</value></data>
+  <data name="CpuUnavailable" xml:space="preserve"><value>Der Energieplan konnte nicht gelesen werden</value></data>
+  <data name="BatteryHealthLabel" xml:space="preserve"><value>Zustand</value></data>
+  <data name="BatteryCapacityLabel" xml:space="preserve"><value>Kapazität</value></data>
+  <data name="BatteryCyclesLabel" xml:space="preserve"><value>Zyklen</value></data>
+  <data name="BatteryCapacityFormat" xml:space="preserve"><value>{0:0.0} / {1:0.0} Wh</value></data>
+  <data name="BlockThemeLibraryTitle" xml:space="preserve"><value>Steam-Designs</value></data>
+  <data name="BlockThemeLibraryDesc" xml:space="preserve"><value>Die Designs von Panel de Control für Steam im Big-Picture-Modus.</value></data>
+  <data name="ThemesCompanionTitle" xml:space="preserve"><value>Der Designdienst antwortet nicht</value></data>
+  <data name="ThemesCompanionDetail" xml:space="preserve"><value>In wenigen Sekunden wird es erneut versucht.</value></data>
+  <data name="ThemesSteamMissingTitle" xml:space="preserve"><value>Steam ist nicht installiert</value></data>
+  <data name="ThemesSteamMissingDetail" xml:space="preserve"><value>Designs werden auf Steam im Big-Picture-Modus angewendet.</value></data>
+  <data name="ThemesRestartTitle" xml:space="preserve"><value>Steam muss neu gestartet werden</value></data>
+  <data name="ThemesRestartDetail" xml:space="preserve"><value>Damit Designs funktionieren, muss Steam mit aktiviertem Remote-Debugging starten. Es wird aktiviert und Steam startet in Big Picture neu; das ist nur einmal nötig.</value></data>
+  <data name="ThemesRestartAction" xml:space="preserve"><value>Aktivieren und Steam neu starten</value></data>
+  <data name="ThemesSteamClosedTitle" xml:space="preserve"><value>Steam ist geschlossen</value></data>
+  <data name="ThemesSteamClosedDetail" xml:space="preserve"><value>Das aktive Design wird angewendet, sobald Steam in Big Picture geöffnet wird.</value></data>
+  <data name="ThemesWaitingTitle" xml:space="preserve"><value>Warten auf Big Picture</value></data>
+  <data name="ThemesWaitingDetail" xml:space="preserve"><value>Steam ist im Desktopmodus geöffnet. Das Design wird beim Wechsel zu Big Picture angewendet.</value></data>
+  <data name="ThemesConnectedTitle" xml:space="preserve"><value>Mit Steam verbunden</value></data>
+  <data name="ThemesConnectedDetail" xml:space="preserve"><value>Änderungen erscheinen sofort in Big Picture.</value></data>
+  <data name="ThemesOperationFailed" xml:space="preserve"><value>Das konnte nicht abgeschlossen werden: {0}</value></data>
+  <data name="ThemesCatalogLoading" xml:space="preserve"><value>Designkatalog wird geladen…</value></data>
+  <data name="ThemesCatalogUnavailable" xml:space="preserve"><value>Der Katalog konnte nicht geladen werden. Eine Internetverbindung ist nötig.</value></data>
+  <data name="ThemesInstallAction" xml:space="preserve"><value>Installieren · {0}</value></data>
+  <data name="ThemesUpdateAction" xml:space="preserve"><value>Auf {0} aktualisieren</value></data>
+  <data name="ThemesInstalling" xml:space="preserve"><value>Wird installiert…</value></data>
+  <data name="ThemesOptions" xml:space="preserve"><value>Optionen</value></data>
+  <data name="ThemesStateBroken" xml:space="preserve"><value>Die installierte Kopie ist beschädigt und muss neu installiert werden.</value></data>
+  <data name="ThemesStateNotInstalled" xml:space="preserve"><value>Nicht installiert</value></data>
+  <data name="ThemesVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="ThemesStateApplied" xml:space="preserve"><value>auf {0} Ansichten angewendet</value></data>
+  <data name="ThemesStatePending" xml:space="preserve"><value>wird beim Öffnen von Big Picture angewendet</value></data>
+  <data name="ThemesStatePartial" xml:space="preserve"><value>auf {0} von {1} Ansichten angewendet</value></data>
+  <data name="ThemesClassMapStale" xml:space="preserve"><value>Diese Steam-Version wird von den Themes noch nicht vollständig unterstützt. Sie können bis zum nächsten Update von Panel de Control unvollständig aussehen.</value></data>
+  <data name="ThemesStateRuntimeMissing" xml:space="preserve"><value>der Stil ist aktiv, die Animationen fehlen</value></data>
+  <data name="ThemesErrorPackage" xml:space="preserve"><value>das heruntergeladene Paket hat die Prüfung nicht bestanden</value></data>
+  <data name="ThemesErrorCatalog" xml:space="preserve"><value>der Katalog ist nicht verfügbar oder hat sich geändert</value></data>
+  <data name="ThemesErrorTimeout" xml:space="preserve"><value>Steam hat zu lange gebraucht</value></data>
+  <data name="ThemesErrorGeneric" xml:space="preserve"><value>unerwarteter Fehler; er wurde protokolliert</value></data>
+  <data name="ThemesEarlyTag" xml:space="preserve"><value>Early</value></data>
+  <data name="ThemesInstallFromFile" xml:space="preserve"><value>Aus Datei installieren</value></data>
+  <data name="ThemesEarlyAvailable" xml:space="preserve"><value>Early {0}</value></data>
+  <data name="ThemesPickerUnavailable" xml:space="preserve"><value>die Dateiauswahl konnte nicht geöffnet werden; sie öffnet sich auch in Panel de Control über Start</value></data>
+  <data name="ThemesStateRuntimeConflict" xml:space="preserve"><value>mit einem weiteren aktiven Design gibt es keine Animationen; eines muss aus</value></data>
+  <data name="ThemesKeyboardsHeading" xml:space="preserve"><value>Tastaturen</value></data>
+  <data name="ThemesErrorEarlyUnpublished" xml:space="preserve"><value>diese ZIP-Datei ist keine veröffentlichte Early dieses Designs</value></data>
+  <data name="ThemesGroup_appearance" xml:space="preserve"><value>Darstellung</value></data>
+  <data name="ThemesGroup_grid" xml:space="preserve"><value>Raster</value></data>
+  <data name="ThemesGroup_animations" xml:space="preserve"><value>Animationen</value></data>
+  <data name="ThemesGroup_performance" xml:space="preserve"><value>Leistung</value></data>
+  <data name="ThemesGroup_compatibility" xml:space="preserve"><value>Kompatibilität</value></data>
+  <data name="ThemesGroup_sections" xml:space="preserve"><value>Theme-Bereiche</value></data>
+  <data name="ThemesGroup_extra" xml:space="preserve"><value>Extra</value></data>
+  <data name="ThemesGroup_sections_Desc" xml:space="preserve"><value>Wähle, welche Bereiche von Steam das Theme verwenden.</value></data>
+  <data name="ThemesGroup_extra_Desc" xml:space="preserve"><value>Einstellungen, die vom ursprünglichen Design des Themes abweichen.</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Problem oder Wunsch melden</value></data>
+  <data name="ReportIntro" xml:space="preserve"><value>Beschreibe deine Beobachtung. Die technischen Informationen werden automatisch erfasst.</value></data>
+  <data name="ReportIntroFeature" xml:space="preserve"><value>Das ist keine Fehlermeldung. Beschreibe, was du dir zusätzlich oder verbessert wünschst; der technische Kontext deines Geräts wird ebenfalls erfasst.</value></data>
+  <data name="ReportKindLabel" xml:space="preserve"><value>Was möchtest du melden?</value></data>
+  <data name="ReportKindBug" xml:space="preserve"><value>Ein Problem</value></data>
+  <data name="ReportKindFeature" xml:space="preserve"><value>Einen Wunsch oder eine Idee</value></data>
+  <data name="ReportAreaLabel" xml:space="preserve"><value>Welchen Bereich betrifft es?</value></data>
+  <data name="ReportDescribe" xml:space="preserve"><value>Beschreibe, was passiert ist (erforderlich)</value></data>
+  <data name="ReportDescribeFeature" xml:space="preserve"><value>Beschreibe deinen Wunsch (erforderlich)</value></data>
+  <data name="ReportDescribeHint" xml:space="preserve"><value>Sag mir, was du erwartet hast und was tatsächlich passiert ist.</value></data>
+  <data name="ReportDescribeHintUpscalers" xml:space="preserve"><value>Welches Spiel, was du gemacht hast und was passiert ist.</value></data>
+  <data name="ReportTooShort" xml:space="preserve"><value>Erzähl etwas mehr: mindestens {0} Zeichen.</value></data>
+  <data name="ReportDescribeHintFeature" xml:space="preserve"><value>Erkläre, was du erreichen möchtest, und nenne möglichst ein Beispiel.</value></data>
+  <data name="ReportPrivacyPublic" xml:space="preserve"><value>Öffentlich: Der Bericht enthält nur eine Zusammenfassung mit Modell, Version, Kategorien und deinem Text.</value></data>
+  <data name="ReportPrivacyPrivate" xml:space="preserve"><value>Privat: Die vollständigen Logs und der komplette Status sind NICHT öffentlich. Sie werden verschlüsselt und können nur von Hooandee gelesen werden.</value></data>
+  <data name="ReportSend" xml:space="preserve"><value>Bericht erstellen und senden</value></data>
+  <data name="ReportSending" xml:space="preserve"><value>Wird gesendet…</value></data>
+  <data name="ReportSent" xml:space="preserve"><value>Bericht gesendet! Dein Berichtscode: {0}</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Senden fehlgeschlagen. Bist du offline? Ich habe den Bericht unter {0} gespeichert. Du kannst ihn mir manuell schicken.</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>Senden fehlgeschlagen. Bist du offline?</value></data>
+  <data name="ReportCopy" xml:space="preserve"><value>Code kopieren</value></data>
+  <data name="ReportCopied" xml:space="preserve"><value>Kopiert!</value></data>
+  <data name="EarlyBadge" xml:space="preserve"><value>Early</value></data>
+  <data name="ThemesRemove" xml:space="preserve"><value>Theme entfernen</value></data>
+  <data name="ThemesRemoving" xml:space="preserve"><value>Wird entfernt…</value></data>
+  <data name="ThemesRemoveTitle" xml:space="preserve"><value>{0} entfernen?</value></data>
+  <data name="ThemesRemoveDescription" xml:space="preserve"><value>Seine Dateien und Einstellungen werden gelöscht. Du kannst es später erneut installieren.</value></data>
+  <data name="ThemesRemoveConfirm" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="ThemesRemoveCancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="SteamHomeButtonText.Text" xml:space="preserve">
+    <value>Zur Steam-Startseite</value>
+  </data>
+  <data name="SteamHomeButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Zur Steam-Startseite</value>
+  </data>
+  <data name="SkinLabel" xml:space="preserve"><value>Panel-Stil</value></data>
+  <data name="SkinGlass" xml:space="preserve"><value>Glas</value></data>
+  <data name="SkinInstrument" xml:space="preserve"><value>Instrument</value></data>
+  <data name="SkinEditorial" xml:space="preserve"><value>Editorial</value></data>
+  <data name="SkinOwnAccent" xml:space="preserve"><value>Dieser Stil bringt seine eigene Farbe mit.</value></data>
+  <data name="ReadOnlyNote" xml:space="preserve"><value>Unter Windows vorerst nur Anzeige: Diese Werte lassen sich hier noch nicht ändern.</value></data>
+  <data name="BlockUpscalersTitle" xml:space="preserve"><value>Skalierer</value></data>
+  <data name="BlockUpscalersDesc" xml:space="preserve"><value>FSR, XeSS und Frame-Generierung für deine Steam-Spiele (experimentell).</value></data>
+  <data name="UpscalersIntro" xml:space="preserve"><value>Füge deinen Steam-Spielen FSR, XeSS und Frame-Generierung hinzu. Experimentell.</value></data>
+  <data name="UpscalersLoading" xml:space="preserve"><value>Wird geladen …</value></data>
+  <data name="UpscalersGpu" xml:space="preserve"><value>GPU: {0}</value></data>
+  <data name="UpscalersGpuUnknown" xml:space="preserve"><value>nicht erkannt</value></data>
+  <data name="UpscalersNoSteam" xml:space="preserve"><value>Steam wurde nicht gefunden.</value></data>
+  <data name="UpscalersNoGames" xml:space="preserve"><value>Keine installierten Spiele.</value></data>
+  <data name="UpscalersStateInstalled" xml:space="preserve"><value>Installiert</value></data>
+  <data name="UpscalersStateInstalledUnknown" xml:space="preserve"><value>Von Panel de Control installiert (Version unbekannt)</value></data>
+  <data name="UpscalersStateMissing" xml:space="preserve"><value>Dateien nicht gefunden</value></data>
+  <data name="UpscalersStateForeign" xml:space="preserve"><value>OptiScaler von Hand installiert</value></data>
+  <data name="UpscalersStateRunning" xml:space="preserve"><value>Läuft</value></data>
+  <data name="UpscalersStateUpdating" xml:space="preserve"><value>Wird aktualisiert</value></data>
+  <data name="UpscalersBuildLabel" xml:space="preserve"><value>Upscaler und Modelle</value></data>
+  <data name="UpscalersQualityLabel" xml:space="preserve"><value>Qualität</value></data>
+  <data name="UpscalersQuality_native" xml:space="preserve"><value>Nativ</value></data>
+  <data name="UpscalersQuality_quality" xml:space="preserve"><value>Qualität</value></data>
+  <data name="UpscalersQuality_balanced" xml:space="preserve"><value>Ausgewogen</value></data>
+  <data name="UpscalersQuality_performance" xml:space="preserve"><value>Leistung</value></data>
+  <data name="UpscalersInGameLabel" xml:space="preserve"><value>Hinweis im Spiel</value></data>
+  <data name="UpscalersInGame_off" xml:space="preserve"><value>Aus</value></data>
+  <data name="UpscalersInGame_start" xml:space="preserve"><value>Beim Start</value></data>
+  <data name="UpscalersInGame_always" xml:space="preserve"><value>Immer</value></data>
+  <data name="UpscalersMegabytes" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="UpscalersRecommended" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="UpscalersProgressPrepare" xml:space="preserve"><value>Wird vorbereitet …</value></data>
+  <data name="UpscalersProgressDownloadStart" xml:space="preserve"><value>Wird heruntergeladen …</value></data>
+  <data name="UpscalersProgressDownload" xml:space="preserve"><value>Wird heruntergeladen · {0} / {1} MB</value></data>
+  <data name="UpscalersProgressInstall" xml:space="preserve"><value>Wird installiert …</value></data>
+  <data name="UpscalersProgressRestore" xml:space="preserve"><value>Originaldateien werden wiederhergestellt …</value></data>
+  <data name="UpscalersRemovedOk" xml:space="preserve"><value>Entfernt. Die Originaldateien sind wiederhergestellt.</value></data>
+  <data name="UpscalersUnconfirmed" xml:space="preserve"><value>Das Ergebnis konnte nicht bestätigt werden. Öffne das Panel erneut.</value></data>
+  <data name="UpscalersErrRunning" xml:space="preserve"><value>Schließe zuerst das Spiel.</value></data>
+  <data name="UpscalersErrUpdating" xml:space="preserve"><value>Steam aktualisiert das Spiel. Warte, bis es fertig ist.</value></data>
+  <data name="UpscalersErrUpdatePending" xml:space="preserve"><value>Für das Spiel steht ein Steam-Update aus. Schließe es zuerst ab.</value></data>
+  <data name="UpscalersErrBusy" xml:space="preserve"><value>Es läuft bereits ein anderer Vorgang.</value></data>
+  <data name="UpscalersErrAntiCheat" xml:space="preserve"><value>Dieses Spiel hat einen Anti-Cheat: Online-Nutzung kann zu einer Sperre führen</value></data>
+  <data name="UpscalersAntiCheatConfirm" xml:space="preserve"><value>Ich verstehe das Risiko</value></data>
+  <data name="UpscalersNoticeWarframeDx12" xml:space="preserve"><value>Warframe startet in DirectX 11 und beendet sich dort mit dem Upscaler. Öffne im Launcher Settings und stelle Graphics API auf DirectX 12; stelle danach im Spiel unter Options → Video Upscaling Method auf DLSS</value></data>
+  <data name="UpscalersNoticeRdr2Dx12" xml:space="preserve"><value>Starte das Spiel in DirectX 12: Stelle unter Einstellungen → Grafik die Grafik-API auf DirectX 12 und aktiviere FSR 2.0</value></data>
+  <data name="UpscalersNoticeDlssRemoved" xml:space="preserve"><value>Seit dem letzten Update bietet dieses Spiel kein DLSS mehr an und OptiScaler kann seine Skalierung nicht ersetzen. An einer Lösung wird gearbeitet</value></data>
+  <data name="UpscalersNoticeDx11Launch" xml:space="preserve"><value>Dieses Spiel startet in DirectX 11. Damit FSR 4 funktioniert, wähle in den Grafikeinstellungen DLSS</value></data>
+  <data name="UpscalersGameSetting" xml:space="preserve"><value>Stelle in den Grafikeinstellungen des Spiels „{0}“ auf „{1}“</value></data>
+  <data name="UpscalersInject" xml:space="preserve"><value>Panel de Control lädt OptiScaler, sobald das Spiel startet.</value></data>
+  <data name="UpscalersErrProtectedFolder" xml:space="preserve"><value>Der Spielordner ist geschützt und kann nicht geändert werden.</value></data>
+  <data name="UpscalersErrAntivirus" xml:space="preserve"><value>Der Windows-Virenschutz hat eine Datei des Mods blockiert. Panel de Control installiert sie nicht: Wenn du ihr vertraust, erlaube sie in der Windows-Sicherheit und aktiviere erneut.</value></data>
+  <data name="UpscalersErrForeign" xml:space="preserve"><value>Das Spiel hat bereits einen Skalierer eines anderen Tools. Bleibt unverändert.</value></data>
+  <data name="UpscalersErrRecipeUnsupported" xml:space="preserve"><value>Dieses Spiel braucht Einstellungen, die Windows noch nicht anwenden kann.</value></data>
+  <data name="UpscalersErrDownload" xml:space="preserve"><value>Die Datei konnte nicht geladen oder geprüft werden. Prüfe die Verbindung und versuche es erneut.</value></data>
+  <data name="UpscalersErrNoSpace" xml:space="preserve"><value>Nicht genug Speicherplatz.</value></data>
+  <data name="UpscalersErrInstallUnverified" xml:space="preserve"><value>Die Installation konnte nicht geprüft werden. Entferne sie und installiere neu.</value></data>
+  <data name="UpscalersErrFilesKept" xml:space="preserve"><value>Einige Dateien wurden behalten, weil sie seit der Installation geändert wurden.</value></data>
+  <data name="UpscalersErrNoExe" xml:space="preserve"><value>Die ausführbare Datei des Spiels wurde nicht gefunden.</value></data>
+  <data name="UpscalersErrNoBuilds" xml:space="preserve"><value>Keine Versionen für deine GPU verfügbar.</value></data>
+  <data name="UpscalersErrCompanion" xml:space="preserve"><value>Der Panel-de-Control-Dienst ist nicht erreichbar.</value></data>
+  <data name="UpscalersProgressPython" xml:space="preserve"><value>Python für HelixSR wird vorbereitet…</value></data>
+  <data name="UpscalersProgressUnpack" xml:space="preserve"><value>HelixSR wird vorbereitet…</value></data>
+  <data name="UpscalersHelixPick" xml:space="preserve"><value>Wähle im Spiel AMD FSR. Die Qualität stellst du in seinem Menü ein.</value></data>
+  <data name="UpscalersErrHelixNoFsr" xml:space="preserve"><value>Dieses Spiel hat kein FSR 3.1, HLX FSR 4 kann also nichts ersetzen.</value></data>
+  <data name="UpscalersErrHelixFailed" xml:space="preserve"><value>HelixSR konnte nicht abschließen.</value></data>
+  <data name="UpscalersErrHelixMissing" xml:space="preserve"><value>HelixSR ist nicht heruntergeladen.</value></data>
+  <data name="UpscalersErrGeneric" xml:space="preserve"><value>Der Vorgang konnte nicht abgeschlossen werden.</value></data>
+  <data name="NavUpscalers" xml:space="preserve">
+    <value>Upscaler</value>
+  </data>
+  <data name="NavUpscalersDesc" xml:space="preserve">
+    <value>Schärferes Bild und mehr FPS in deinen Spielen</value>
+  </data>
+  <data name="UpscalersUntested" xml:space="preserve">
+    <value>Läuft evtl. nicht auf deiner GPU</value>
+  </data>
+  <data name="UpscalersExperimentalLabel" xml:space="preserve"><value>Experimentell</value></data>
+  <data name="UpscalersBack" xml:space="preserve"><value>Spiele</value></data>
+  <data name="UpscalersStatusNone" xml:space="preserve"><value>Kein Upscaler von Panel de Control</value></data>
+  <data name="UpscalersStatusInstalled" xml:space="preserve"><value>{0} installiert</value></data>
+  <data name="UpscalersStateWorking" xml:space="preserve"><value>{0} läuft</value></data>
+  <data name="UpscalersStatusBroken" xml:space="preserve"><value>Muss repariert werden</value></data>
+  <data name="UpscalersStatusLoaded" xml:space="preserve"><value>Aktiviere Upscaling in den Grafikeinstellungen des Spiels</value></data>
+  <data name="UpscalersStatusPending" xml:space="preserve"><value>Spiele ein wenig, um es zu prüfen</value></data>
+  <data name="UpscalersForeignTitle" xml:space="preserve"><value>Es hat bereits ein OptiScaler, das nicht von Panel de Control stammt</value></data>
+  <data name="UpscalersSubUses" xml:space="preserve"><value>Verwendet {0}</value></data>
+  <data name="UpscalersAdvanced" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="UpscalersExe" xml:space="preserve"><value>Programmdatei des Spiels</value></data>
+  <data name="UpscalersApis" xml:space="preserve"><value>Grafik-APIs</value></data>
+  <data name="UpscalersSettingsTitle" xml:space="preserve"><value>Einstellungen ohne Neuinstallation</value></data>
+  <data name="UpscalersFrameGen" xml:space="preserve"><value>Frame Generation</value></data>
+  <data name="UpscalersRoute_game" xml:space="preserve"><value>Vom Spiel</value></data>
+  <data name="UpscalersRoute_optiscaler" xml:space="preserve"><value>OptiFG</value></data>
+  <data name="UpscalersRoute_anr" xml:space="preserve"><value>Apex ANR</value></data>
+  <data name="UpscalersRoute_helixsr-fg" xml:space="preserve"><value>HelixSR-FG</value></data>
+  <data name="UpscalersErrHelixFgReinstall" xml:space="preserve"><value>Installiere den Upscaler neu, um HelixSR-FG hinzuzufügen.</value></data>
+  <data name="UpscalersErrHelixFgLayout" xml:space="preserve"><value>Im HelixSR-FG-Paket fehlen die Dateien des Anbieters.</value></data>
+  <data name="UpscalersErrHelixFgConflict" xml:space="preserve"><value>Das Spiel enthält bereits HelixSR-FG-Dateien, die Panel de Control nicht verwaltet.</value></data>
+  <data name="UpscalersApply" xml:space="preserve"><value>Änderungen anwenden</value></data>
+  <data name="UpscalersApplied" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="UpscalersAppliedNextLaunch" xml:space="preserve"><value>Gespeichert. Starte das Spiel neu, um es anzuwenden</value></data>
+  <data name="UpscalersSharpness" xml:space="preserve"><value>Bildschärfe</value></data>
+  <data name="UpscalersSharpnessApply" xml:space="preserve"><value>Bildeinstellungen anwenden</value></data>
+  <data name="UpscalersRestore" xml:space="preserve"><value>Bildeinstellungen wiederherstellen</value></data>
+  <data name="UpscalersInt8" xml:space="preserve"><value>INT8-Beschleunigung</value></data>
+  <data name="UpscalersIniTitle" xml:space="preserve"><value>Alle OptiScaler-Optionen</value></data>
+  <data name="UpscalersIniKey" xml:space="preserve"><value>Option (Abschnitt.Schlüssel)</value></data>
+  <data name="UpscalersIniValue" xml:space="preserve"><value>Wert</value></data>
+  <data name="UpscalersIniSave" xml:space="preserve"><value>Option speichern</value></data>
+  <data name="UpscalersIniSaved" xml:space="preserve"><value>Gespeichert. Starte das Spiel neu, um es anzuwenden</value></data>
+  <data name="UpscalersIniManaged" xml:space="preserve"><value>Von Panel de Control gesteuert</value></data>
+  <data name="UpscalersErrIniManaged" xml:space="preserve"><value>Diese Option steuert Panel de Control: Ändere sie mit den Einstellungen oben.</value></data>
+  <data name="UpscalersErrIniKey" xml:space="preserve"><value>OptiScaler.ini hat diese Option nicht.</value></data>
+  <data name="UpscalersErrIniValue" xml:space="preserve"><value>Dieser Wert ist für diese Option ungültig.</value></data>
+  <data name="UpscalersErrAnrReinstall" xml:space="preserve"><value>ANR braucht eine Neuinstallation mit OptiScaler 10.</value></data>
+  <data name="UpscalersErrFgRoute" xml:space="preserve"><value>Diese Frame Generation ist in diesem Spiel nicht verfügbar.</value></data>
+  <data name="UpscalersErrIniChanged" xml:space="preserve"><value>OptiScaler.ini hat sich inzwischen geändert. Versuche es erneut.</value></data>
+  <data name="UpscalersVerify" xml:space="preserve"><value>Prüfen, ob es funktioniert</value></data>
+  <data name="UpscalersCancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="UpscalersExeLabel" xml:space="preserve"><value>Programmdatei des Spiels (Pfad im Spielordner)</value></data>
+  <data name="UpscalersExeSave" xml:space="preserve"><value>Diese Programmdatei verwenden</value></data>
+  <data name="UpscalersExeAuto" xml:space="preserve"><value>Automatisch erkennen</value></data>
+  <data name="UpscalersErrInvalidExe" xml:space="preserve"><value>Diese Programmdatei liegt nicht im Spielordner.</value></data>
+  <data name="UpscalersErrCancelled" xml:space="preserve"><value>Abgebrochen. Das Spiel blieb unverändert.</value></data>
+  <data name="UpscalersAdoptForeign" xml:space="preserve"><value>Das des anderen Tools beiseitelegen</value></data>
+  <data name="UpscalersRestoreForeign" xml:space="preserve"><value>Das vorherige wiederherstellen</value></data>
+  <data name="UpscalersAdoptedForeign" xml:space="preserve"><value>Beiseitegelegt. Jetzt kannst du eines von Panel de Control aktivieren</value></data>
+  <data name="UpscalersRestoredForeign" xml:space="preserve"><value>Wie vorher wiederhergestellt</value></data>
+  <data name="UpscalersForeignKept" xml:space="preserve"><value>Bleiben aufbewahrt</value></data>
+  <data name="UpscalersErrForeignHelix" xml:space="preserve"><value>HelixSR von einem anderen Tool: entferne es mit seinem Installer.</value></data>
+  <data name="UpscalersErrNoForeign" xml:space="preserve"><value>Von einem anderen Tool ist nichts mehr da.</value></data>
+  <data name="UpscalersErrStillPatched" xml:space="preserve"><value>Entferne zuerst den Upscaler von Panel de Control.</value></data>
+  <data name="UpscalersErrForeignBackupPending" xml:space="preserve"><value>Stelle zuerst wieder her, was Panel de Control vom anderen Tool aufbewahrt hat.</value></data>
+  <data name="UpscalersSourcesTitle" xml:space="preserve"><value>Mods und eigene Dateien</value></data>
+  <data name="UpscalersModPassword" xml:space="preserve"><value>Archivpasswort</value></data>
+  <data name="UpscalersModUsePassword" xml:space="preserve"><value>Passwort verwenden</value></data>
+  <data name="UpscalersModRemove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="UpscalersModWhere" xml:space="preserve"><value>Hier herunterladen:</value></data>
+  <data name="UpscalersBrowse" xml:space="preserve"><value>Datei wählen</value></data>
+  <data name="UpscalersErrModPassword" xml:space="preserve"><value>Das Archiv hat ein Passwort: gib es ein und versuche es erneut.</value></data>
+  <data name="UpscalersErrModPasswordWrong" xml:space="preserve"><value>Das Passwort ist falsch.</value></data>
+  <data name="UpscalersErrModPasswordUnsupported" xml:space="preserve"><value>Für passwortgeschützte Archive (zip, 7z oder rar) muss 7-Zip installiert sein.</value></data>
+  <data name="UpscalersErrModPasswordInvalid" xml:space="preserve"><value>Das Passwort darf kein Anführungszeichen (&quot;) enthalten.</value></data>
+  <data name="UpscalersErrModNameUnsupported" xml:space="preserve"><value>Ohne 7-Zip lassen sich die Dateinamen dieses Archivs nicht lesen. Installiere 7-Zip.</value></data>
+  <data name="UpscalersErrModUnreadable" xml:space="preserve"><value>Diese Datei lässt sich nicht lesen oder hat unsicheren Inhalt.</value></data>
+  <data name="UpscalersErrModAntivirus" xml:space="preserve"><value>Windows Defender hat beim Entpacken eine Datei des Mods blockiert. Wenn du der Quelle vertraust, erlaube sie im Schutzverlauf und wähle die Datei erneut.</value></data>
+  <data name="UpscalersErrModLayout" xml:space="preserve"><value>Ich weiß nicht, wohin die Dateien dieses Mods gehören.</value></data>
+  <data name="UpscalersErrModConflict" xml:space="preserve"><value>Der Mod bringt Dateien mit, die mit denen von Panel de Control kollidieren.</value></data>
+  <data name="UpscalersErrModMoved" xml:space="preserve"><value>Der gespeicherte Mod ist nicht mehr da: füge ihn erneut hinzu.</value></data>
+  <data name="UpscalersErrUserFileWrong" xml:space="preserve"><value>Das ist nicht die Datei, die das Rezept verlangt.</value></data>
+  <data name="UpscalersNeedRuntime" xml:space="preserve"><value>{0} fehlt: Installiere es, damit das Spiel mit diesem Rezept startet.</value></data>
+  <data name="UpscalersNeedRuntimeOutdated" xml:space="preserve"><value>{0} ist veraltet: {1} oder neuer wird benötigt.</value></data>
+  <data name="UpscalersNeedOpen" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="UpscalersErrOpenPage" xml:space="preserve"><value>Die Downloadseite konnte nicht geöffnet werden.</value></data>
+  <data name="UpscalersNeedReframework" xml:space="preserve"><value>Dieses Spiel braucht REFramework, damit OptiScaler seinen Upscaler sieht</value></data>
+  <data name="UpscalersNeedNvngxDlss" xml:space="preserve"><value>Dieses Spiel braucht eine Kopie von nvngx_dlss.dll neben seiner EXE</value></data>
+  <data name="UpscalersNeedAntiCheatOff" xml:space="preserve"><value>Der Anti-Cheat des Spiels muss aus sein, damit OptiScaler lädt</value></data>
+  <data name="UpscalersBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="UpscalersDllMode" xml:space="preserve"><value>DLL-Modus</value></data>
+  <data name="UpscalersTestedPackage" xml:space="preserve"><value>Getestetes Paket</value></data>
+  <data name="UpscalersInputActivate" xml:space="preserve"><value>Wähle im Spiel {0}.</value></data>
+  <data name="UpscalersDllNoOptions" xml:space="preserve"><value>Im DLL-Modus wird die Qualität im Spiel geändert.</value></data>
+  <data name="UpscalersDllCheck" xml:space="preserve"><value>Prüfe die Version in den Spieleinstellungen</value></data>
+  <data name="UpscalersModel_full" xml:space="preserve"><value>Vollständig</value></data>
+  <data name="UpscalersActivate" xml:space="preserve"><value>{0} aktivieren</value></data>
+  <data name="UpscalersDeactivate" xml:space="preserve"><value>{0} deaktivieren</value></data>
+  <data name="UpscalersDeactivatePlain" xml:space="preserve"><value>Deaktivieren</value></data>
+  <data name="UpscalersUserFileMissing" xml:space="preserve"><value>Fehlt</value></data>
+  <data name="UpscalersUserFileWhere" xml:space="preserve"><value>Version {0} auf {1}</value></data>
+  <data name="UpscalersUserFileUse" xml:space="preserve"><value>{0} verwenden</value></data>
+  <data name="UpscalersUserFileChange" xml:space="preserve"><value>Datei ändern</value></data>
+  <data name="UpscalersUserFileAvoid" xml:space="preserve"><value>{0} lädt nicht; {1} funktioniert</value></data>
+  <data name="UpscalersUserFileRecommended" xml:space="preserve"><value>Empfohlen: {0}</value></data>
+  <data name="UpscalersModAdd" xml:space="preserve"><value>Mod hinzufügen</value></data>
+  <data name="UpscalersModTitle" xml:space="preserve"><value>Spiel-Mod</value></data>
+  <data name="UpscalersModNamed" xml:space="preserve"><value>Mod {0}</value></data>
+  <data name="UpscalersModRequired" xml:space="preserve"><value>Zum Hochskalieren erforderlich</value></data>
+  <data name="UpscalersModStateReady" xml:space="preserve"><value>Bereit</value></data>
+  <data name="UpscalersModStateBlocked" xml:space="preserve"><value>Blockiert</value></data>
+  <data name="UpscalersModBlockedNote" xml:space="preserve"><value>Windows Defender hat eine Datei des Mods blockiert oder entfernt. Wenn du der Quelle vertraust, erlaube sie im Schutzverlauf und wähle die Datei erneut aus.</value></data>
+  <data name="UpscalersOpenProtectionHistory" xml:space="preserve"><value>Schutzverlauf öffnen</value></data>
+  <data name="UpscalersModStateActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="UpscalersModStateRemoving" xml:space="preserve"><value>Wird entfernt</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Updates</value></data>
+  <data name="UpdateVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="UpdateVersionUnknown" xml:space="preserve"><value>Unbekannte Version</value></data>
+  <data name="UpdateLatest" xml:space="preserve"><value>Das ist die neueste Version.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Neue Version verfügbar: {0}</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Suche läuft…</value></data>
+  <data name="UpdateCheck" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Herunterladen und installieren</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Wird heruntergeladen… {0} %</value></data>
+  <data name="UpdateInstalling" xml:space="preserve"><value>Wird installiert. Panel de Control wird geschlossen und danach wieder geöffnet.</value></data>
+  <data name="UpdateInstalled" xml:space="preserve"><value>Von Version {0} aktualisiert.</value></data>
+  <data name="UpdateNotes" xml:space="preserve"><value>Neuigkeiten ansehen</value></data>
+  <data name="UpdateAuto" xml:space="preserve"><value>Täglich nach Updates suchen</value></data>
+  <data name="UpdateErrorCheck" xml:space="preserve"><value>Die Suche ist fehlgeschlagen. Prüfe deine Verbindung.</value></data>
+  <data name="UpdateErrorUnverified" xml:space="preserve"><value>Die neue Version kann noch nicht überprüft werden. Versuche es später erneut.</value></data>
+  <data name="UpdateErrorDownload" xml:space="preserve"><value>Der Download ist fehlgeschlagen. Versuche es erneut.</value></data>
+  <data name="UpdateErrorMismatch" xml:space="preserve"><value>Der Download stimmte nicht mit der veröffentlichten Version überein und wurde verworfen.</value></data>
+  <data name="UpdateErrorCancelled" xml:space="preserve"><value>Installation abgebrochen.</value></data>
+  <data name="UpdateErrorInstall" xml:space="preserve"><value>Die Installation ist fehlgeschlagen. Versuche es erneut.</value></data>
+  <data name="UpdateErrorSave" xml:space="preserve"><value>Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.</value></data>
+  <data name="UpdateNotesTitle" xml:space="preserve"><value>Neuigkeiten in Version {0}</value></data>
+  <data name="UpdateNotesGitHub" xml:space="preserve"><value>Auf GitHub ansehen</value></data>
+  <data name="UpdateNotesClose" xml:space="preserve"><value>Schließen</value></data>
+  <data name="UpdateNotesEmpty" xml:space="preserve"><value>Für diese Version gibt es keine Hinweise.</value></data>
+</root>

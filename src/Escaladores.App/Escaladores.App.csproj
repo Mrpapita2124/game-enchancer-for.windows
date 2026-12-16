@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Escaladores.App</RootNamespace>
+    <AssemblyName>Escaladores</AssemblyName>
+    <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Escaladores</Product>
+    <Description>Aplicación de escritorio para gestionar escaladores (OptiScaler, FSR, XeSS, HelixSR y Frame Generation) en juegos de Steam en Windows.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Escaladores.Core/Escaladores.Core.csproj" />
+    <ProjectReference Include="../Escaladores.Engine/Escaladores.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Strings\**\Resources.resw" LogicalName="Escaladores.App.Strings.%(RecursiveDir)Resources.resw" />
+    <Resource Include="app.ico" Condition="Exists('app.ico')" />
+    <Resource Include="logo.png" Condition="Exists('logo.png')" />
+  </ItemGroup>
+</Project>

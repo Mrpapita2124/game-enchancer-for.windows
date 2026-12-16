@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>PanelDeControl.Core</RootNamespace>
+    <AssemblyName>Escaladores.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/shared/upscalers/notices.json" Link="Upscalers/notices.json" LogicalName="PanelDeControl.Core.Upscalers.notices.json" />
+    <EmbeddedResource Include="../../data/shared/upscalers/tested-profiles.json" Link="Upscalers/tested-profiles.json" LogicalName="PanelDeControl.Core.Upscalers.tested-profiles.json" />
+    <EmbeddedResource Include="../../data/shared/upscalers/user_mods.json" Link="Upscalers/user_mods.json" LogicalName="PanelDeControl.Core.Upscalers.user_mods.json" />
+    <EmbeddedResource Include="../../data/shared/upscalers/user_file_patterns.json" Link="Upscalers/user_file_patterns.json" LogicalName="PanelDeControl.Core.Upscalers.user_file_patterns.json" />
+  </ItemGroup>
+</Project>

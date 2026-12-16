@@ -1,0 +1,14 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+*.log
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
