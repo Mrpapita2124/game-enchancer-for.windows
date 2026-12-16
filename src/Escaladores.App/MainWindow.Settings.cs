@@ -81,7 +81,8 @@ public partial class MainWindow
         ApplyQualityButton.Visibility = qualityChanged ? Visibility.Visible : Visibility.Collapsed;
         ApplyQualityButton.IsEnabled = idle && qualityChanged;
 
-        ApplyOptiFgButton.IsEnabled = idle && configurable && SettingsChanged(install!);
+        var needsAddonReinstall = NeedsFgAddonReinstall();
+        ApplyOptiFgButton.IsEnabled = idle && configurable && (needsAddonReinstall || SettingsChanged(install!));
 
         ImageCard.Visibility = !spatialMode && image?.Supported == true ? Visibility.Visible : Visibility.Collapsed;
         var hasSharpness = image?.Sharpness is not null;
@@ -121,6 +122,14 @@ public partial class MainWindow
     private async void ApplySettingsButton_Click(object sender, RoutedEventArgs e)
     {
         if (detail?.Install is not { } install || selectedAppId is not { } appId || settingsBusy) return;
+
+        // If the user picked ANR or Helix FG on an already-installed OptiScaler that lacks that addon,
+        // automatically uninstall and reinstall with the addon in one click!
+        if (NeedsFgAddonReinstall() && selectedRoute is { } addonRoute)
+        {
+            await ReinstallWithFgAddonAsync(appId, addonRoute);
+            return;
+        }
 
         settingsBusy = true;
         RenderSettings();

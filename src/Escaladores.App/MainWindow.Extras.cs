@@ -297,16 +297,16 @@ public partial class MainWindow
                 foreach (var route in Routes)
                 {
                     var isAddon = UpscalerPlanner.IsFrameGenAddon(route);
-                    var showRoute = isAddon
-                        ? (choosingAddon ? detail.FgAddonRoutes?.Contains(route) == true : optiInstalled && installedProvider == route)
-                        : true;
+                    var addonSupported = detail.FgAddonRoutes?.Contains(route) == true
+                        || (optiInstalled && installedProvider == route);
+                    var showRoute = isAddon ? addonSupported : true;
                     if (showRoute)
                     {
                         var routeName = route switch
                         {
-                            "game" => "Juego (DLSS-G → FSR FG)",
-                            "optiscaler" => "OptiFG (OptiScaler)",
-                            "anr" => "ANR (Multi-FG / Reemplazo)",
+                            "game" => "Juego (FSR FG / DLSS-G)",
+                            "optiscaler" => "OptiFG (OptiScaler con HUDFix)",
+                            "anr" => "ANR (Desbloquea DLSS FG en el juego)",
                             _ => Localization.Get("UpscalersRoute_" + route),
                         };
                         UnifiedFgComboBox.Items.Add(new ComboBoxItem
@@ -422,6 +422,95 @@ public partial class MainWindow
         RenderSettings();
     }
 
+    private bool NeedsFgAddonReinstall()
+    {
+        var install = detail?.Install;
+        if (install is not { Status: UpscalerGameStates.Installed, Engine: "optiscaler" }) return false;
+        var tag = CurrentUnifiedFgTag();
+        if (!tag.StartsWith("opti:", StringComparison.Ordinal)) return false;
+        var route = tag.Substring(5);
+        if (!UpscalerPlanner.IsFrameGenAddon(route)) return false;
+        var installedProvider = install.FgProvider ?? (install.Anr == true ? "anr" : null);
+        return !string.Equals(installedProvider, route, StringComparison.Ordinal);
+    }
+
+    private async Task ReinstallWithFgAddonAsync(string appId, string addonRoute)
+    {
+        if (jobRunning || detail is null) return;
+        var targetBuild = detail.FgAddonBuild ?? selectedBuild ?? "fsr-4.1.2-beta";
+        var targetModel = detail.Install?.Model ?? selectedModel ?? detail.Builds.FirstOrDefault(b => b.Id == targetBuild)?.Models.FirstOrDefault();
+        var targetQuality = useGameQuality ? null : (selectedQuality.Length > 0 ? selectedQuality : detail.Install?.Quality);
+        var antiCheat = AntiCheatConfirmed();
+        var release = selectedOptiScalerRelease != "recommended" ? selectedOptiScalerRelease : null;
+
+        ShowResult(string.Empty, true);
+        jobRunning = true;
+        jobKind = "install";
+        jobAppId = appId;
+        ShowProgress(null);
+        UpdateActionState();
+
+        // 1. Uninstall current OptiScaler cleanly
+        var uninst = await runtime.SendAsync(UpscalersRequest.Uninstall(appId, Experimental));
+        if (uninst.Status != UpscalersResponseStatus.Ok)
+        {
+            jobRunning = false;
+            HideProgress();
+            ShowResult(Localization.ErrorMessage(uninst.ErrorCode), false);
+            UpdateActionState();
+            return;
+        }
+
+        if (uninst.Job is not null)
+        {
+            while (true)
+            {
+                await Task.Delay(400);
+                var j = await runtime.SendAsync(UpscalersRequest.Job());
+                if (j.Job is { State: UpscalerJobStates.Running })
+                {
+                    ShowProgress(j.Job);
+                    continue;
+                }
+                if (j.Job?.State == UpscalerJobStates.Error)
+                {
+                    jobRunning = false;
+                    HideProgress();
+                    ShowResult(Localization.ErrorMessage(j.Job.Error), false);
+                    UpdateActionState();
+                    return;
+                }
+                break;
+            }
+        }
+
+        // 2. Reinstall with the selected FG addon (ANR / Helix FG)
+        var req = UpscalersRequest.Install(
+            appId,
+            targetBuild,
+            targetQuality,
+            targetModel,
+            Experimental,
+            detail.Install?.Sharpness,
+            frameGen: true,
+            frameGenRoute: addonRoute,
+            confirmAntiCheat: antiCheat,
+            optiScalerRelease: release);
+
+        var inst = await runtime.SendAsync(req);
+        if (inst.Status == UpscalersResponseStatus.Ok && inst.Job is { } job)
+        {
+            ShowProgress(job);
+            pollTimer.Start();
+            return;
+        }
+
+        jobRunning = false;
+        HideProgress();
+        ShowResult(Localization.ErrorMessage(inst.ErrorCode), false);
+        UpdateActionState();
+    }
+
     private void UpdateUnifiedFgVisibility()
     {
         var tag = CurrentUnifiedFgTag();
@@ -439,11 +528,33 @@ public partial class MainWindow
         }
         else if (isOpti)
         {
-            OptiFgHintText.Text = optiInstalled
-                ? "Pulsa Aplicar para activar esta ruta de Generación de frames en el OptiScaler instalado (sin reinstalar)."
-                : "Esta ruta de Generación de frames se activará automáticamente al instalar OptiScaler.";
-            ApplyOptiFgButton.Content = "Aplicar Generación de frames en OptiScaler";
-            ApplyOptiFgButton.Visibility = optiInstalled ? Visibility.Visible : Visibility.Collapsed;
+            var route = tag.Substring(5);
+            var alreadyActive = optiInstalled && detail?.Install?.FrameGen == true
+                && string.Equals(detail.Install.FrameGenRoute, route, StringComparison.Ordinal);
+            if (NeedsFgAddonReinstall())
+            {
+                var addonLabel = route == "anr" ? "ANR (Apex Neural Rendering FG)" : "Helix FG";
+                OptiFgHintText.Text = $"{addonLabel} requiere descargar el paquete adicional y reinstalar OptiScaler (se conserva tu calidad actual). Pulsa el botón para hacerlo automáticamente en un clic.";
+                ApplyOptiFgButton.Content = $"Instalar OptiScaler + {(route == "anr" ? "ANR" : "Helix FG")} automáticamente";
+                ApplyOptiFgButton.Visibility = Visibility.Visible;
+            }
+            else if (alreadyActive)
+            {
+                OptiFgHintText.Text = route == "anr"
+                    ? "✓ ANR activo: en el menú del juego elige DLSS y activa Generación de fotogramas."
+                    : route == "optiscaler"
+                        ? "✓ OptiFG activo: genera fotogramas desde OptiScaler (pulsa Insert en el juego para ajustar)."
+                        : "✓ Esta ruta de Generación de frames ya está activa en OptiScaler.";
+                ApplyOptiFgButton.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                OptiFgHintText.Text = optiInstalled
+                    ? "Pulsa Aplicar para activar esta ruta de Generación de frames en el OptiScaler instalado (sin reinstalar)."
+                    : "Esta ruta de Generación de frames se activará automáticamente al instalar OptiScaler.";
+                ApplyOptiFgButton.Content = "Aplicar Generación de frames en OptiScaler";
+                ApplyOptiFgButton.Visibility = optiInstalled ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
 
         LsfgMakoFgPanel.Visibility = isLsfg ? Visibility.Visible : Visibility.Collapsed;
