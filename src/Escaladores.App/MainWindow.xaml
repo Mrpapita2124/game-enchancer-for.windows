@@ -44,7 +44,7 @@
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
                     <Button x:Name="AppVersionButton"
-                            Content="v1.0.7"
+                            Content="v1.0.8"
                             ToolTip="Comprobar actualizaciones en GitHub"
                             Style="{StaticResource ChipButtonStyle}"
                             FontSize="11"
@@ -696,22 +696,8 @@
                                           Margin="0,0,0,8"
                                           SelectionChanged="UnifiedFgComboBox_SelectionChanged"/>
 
-                                <!-- OptiScaler Frame Generation Controls (Game DLSS-G bridge, OptiFG, ANR, Helix FG + MFG Multiplier) -->
+                                <!-- OptiScaler Frame Generation Controls (Game DLSS-G bridge, OptiFG, ANR, Helix FG) -->
                                 <StackPanel x:Name="OptiFgSubPanel" Visibility="Collapsed" Margin="0,2,0,0">
-                                    <StackPanel x:Name="OptiMfgPanel" Margin="0,0,0,8" Visibility="Collapsed">
-                                        <TextBlock Text="Modo / Multiplicador de fotogramas (OptiScaler)"
-                                                   FontSize="12"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                                   Margin="0,0,0,4"/>
-                                        <ComboBox x:Name="OptiMfgMultiplierComboBox"
-                                                  SelectionChanged="OptiMfgMultiplierComboBox_SelectionChanged"/>
-                                        <TextBlock x:Name="OptiMfgNoteText"
-                                                   Text="«Nativo del juego» reemplaza el FG sin forzar multigeneración (el juego controla el FG). La multigeneración ×3/×4 en OptiScaler solo funciona con XeFG, DLSS Enabler o RTX 50; en GPUs AMD usa Lossless Scaling para ×3–×6."
-                                                   FontSize="11"
-                                                   Foreground="{StaticResource TextMutedBrush}"
-                                                   TextWrapping="Wrap"
-                                                   Margin="2,4,0,0"/>
-                                    </StackPanel>
                                     <TextBlock x:Name="OptiFgHintText"
                                                FontSize="12"
                                                Foreground="{StaticResource TextSecondaryBrush}"

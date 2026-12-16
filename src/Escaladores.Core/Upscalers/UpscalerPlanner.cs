@@ -508,6 +508,11 @@ public static class UpscalerPlanner
             ["FrameGen.Enabled"] = plan.Selected.FollowsGame ? "auto" : "true",
             ["FrameGen.FGInput"] = plan.Selected.Input,
             ["FrameGen.FGOutput"] = plan.Selected.Output,
+            ["DLSSG.InterpolationCount"] = "auto",
+            ["DLSSG.OverrideInterpolationCount"] = "auto",
+            ["FlipMeter.InterpolationCount"] = "auto",
+            ["XeFG.InterpolationCount"] = "auto",
+            ["XeFG.OverrideInterpolationCount"] = "auto",
         };
         AddAddonReplacement(overrides, provider, anrFiles);
         if (plan.Selected.Input == "upscaler")

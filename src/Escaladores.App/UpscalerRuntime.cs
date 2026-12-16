@@ -25,7 +25,6 @@ public sealed class UpscalerRuntime : IDisposable
     public EclipseModService Eclipse { get; }
     public LosslessScalingService Lossless { get; }
     public AutoUpdaterService Updater { get; }
-    public XeFgRuntimeService XeFg { get; }
     public UpscalerData Data { get; }
 
     public UpscalerRuntime()
@@ -57,7 +56,6 @@ public sealed class UpscalerRuntime : IDisposable
         Eclipse = new EclipseModService();
         Lossless = new LosslessScalingService(() => SteamGames.Libraries());
         Updater = new AutoUpdaterService();
-        XeFg = new XeFgRuntimeService();
 
         injector = new UpscalerInjector(Service.InjectTargets);
         Service.InstallsChanged += injector.Refresh;

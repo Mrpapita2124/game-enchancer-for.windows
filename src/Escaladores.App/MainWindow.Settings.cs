@@ -11,8 +11,6 @@ public partial class MainWindow
     private string? selectedRoute;
     private (bool On, double Value)? loadedSharpness;
     private string? loadedInt8;
-    private string loadedOptiMfg = "auto";
-    private string selectedOptiMfg = "auto";
     private bool frameGenOn;
     private bool settingsBusy;
 
@@ -73,7 +71,6 @@ public partial class MainWindow
         if (generation != selectionGeneration || appId != selectedAppId) return;
 
         iniSchema = response.Status == UpscalersResponseStatus.Ok ? response.Ini : null;
-        SyncOptiMfgFromIni();
         RenderSettings();
         UpdateUnifiedFgVisibility();
     }
@@ -89,9 +86,7 @@ public partial class MainWindow
         ApplyQualityButton.IsEnabled = idle && qualityChanged;
 
         var needsAddonReinstall = NeedsFgAddonReinstall();
-        var mfgChanged = OptiMfgChanged();
-        var isXeFg = CurrentUnifiedFgTag().StartsWith("xefg:", StringComparison.Ordinal);
-        ApplyOptiFgButton.IsEnabled = idle && configurable && (isXeFg || needsAddonReinstall || SettingsChanged(install!) || mfgChanged);
+        ApplyOptiFgButton.IsEnabled = idle && configurable && (needsAddonReinstall || SettingsChanged(install!));
 
         ImageCard.Visibility = !spatialMode && image?.Supported == true ? Visibility.Visible : Visibility.Collapsed;
         var hasSharpness = image?.Sharpness is not null;
@@ -132,15 +127,6 @@ public partial class MainWindow
     {
         if (detail?.Install is not { } install || selectedAppId is not { } appId || settingsBusy) return;
 
-        // If the user picked XeFG / MFG (Intel XeSS 3 DLLs: libxess_fg.dll + libxell.dll),
-        // download/cache them automatically and configure OptiScaler.ini for real x2/x3/x4 MFG on AMD/Intel/NVIDIA!
-        var fgTag = CurrentUnifiedFgTag();
-        if (fgTag.StartsWith("xefg:", StringComparison.Ordinal))
-        {
-            await ApplyXeFgMfgAsync(appId, fromGameMenu: fgTag == "xefg:game");
-            return;
-        }
-
         // If the user picked ANR or Helix FG on an already-installed OptiScaler that lacks that addon,
         // automatically uninstall and reinstall with the addon in one click!
         if (NeedsFgAddonReinstall() && selectedRoute is { } addonRoute)
@@ -149,53 +135,35 @@ public partial class MainWindow
             return;
         }
 
+        if (!SettingsChanged(install)) return;
+
         settingsBusy = true;
         RenderSettings();
-        var didConfigure = SettingsChanged(install);
-        UpscalersResponse? response = null;
-        if (didConfigure)
-        {
-            response = await runtime.SendAsync(UpscalersRequest.Configure(
-                appId,
-                ChosenQuality(install),
-                install.Sharpness,
-                install.Engine == "optiscaler" && frameGenOn,
-                frameGenOn ? selectedRoute : install.FrameGenRoute,
-                install.Model,
-                Experimental));
-        }
-
-        var mfgApplied = false;
-        if (install.Engine == "optiscaler" && frameGenOn && OptiMfgChanged()
-            && (response is null || response.Status == UpscalersResponseStatus.Ok))
-        {
-            mfgApplied = await ApplyOptiMfgIniAsync(appId, selectedOptiMfg);
-        }
-
+        var response = await runtime.SendAsync(UpscalersRequest.Configure(
+            appId,
+            ChosenQuality(install),
+            install.Sharpness,
+            install.Engine == "optiscaler" && frameGenOn,
+            frameGenOn ? selectedRoute : install.FrameGenRoute,
+            install.Model,
+            Experimental));
         settingsBusy = false;
         UpdateActionState();
         if (appId != selectedAppId) return;
 
-        if (response is not null)
+        if (response.Status == UpscalersResponseStatus.Ok && response.Options is { } options)
         {
-            if (response.Status == UpscalersResponseStatus.Ok && response.Options is { } options)
-            {
-                install.Quality = options.Quality;
-                useGameQuality = options.Quality is null;
-                selectedQuality = options.Quality is { } saved && Qualities.Contains(saved) ? saved : string.Empty;
-                if (selectedQuality.Length > 0) lastPanelQuality = selectedQuality;
-                install.FrameGen = options.FrameGen == "on" ? true : null;
-                install.FrameGenRoute = options.FrameGenRoute;
-                ShowResult(Localization.Get(options.Live == false ? "UpscalersAppliedNextLaunch" : "UpscalersApplied"), true);
-            }
-            else
-            {
-                ShowResult(Localization.ErrorMessage(response.ErrorCode), false);
-            }
+            install.Quality = options.Quality;
+            useGameQuality = options.Quality is null;
+            selectedQuality = options.Quality is { } saved && Qualities.Contains(saved) ? saved : string.Empty;
+            if (selectedQuality.Length > 0) lastPanelQuality = selectedQuality;
+            install.FrameGen = options.FrameGen == "on" ? true : null;
+            install.FrameGenRoute = options.FrameGenRoute;
+            ShowResult(Localization.Get(options.Live == false ? "UpscalersAppliedNextLaunch" : "UpscalersApplied"), true);
         }
-        else if (mfgApplied)
+        else
         {
-            ShowResult(Localization.Get("UpscalersApplied"), true);
+            ShowResult(Localization.ErrorMessage(response.ErrorCode), false);
         }
 
         RenderSettings();
