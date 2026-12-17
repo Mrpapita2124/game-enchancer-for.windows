@@ -366,48 +366,53 @@ public partial class MainWindow : Window
                 Margin = new Thickness(0, 0, 10, 0),
             };
 
+            var ls = runtime.Lossless.GetProfile(game.AppId);
+            var steamApp = runtime.FindSteamGame(game.AppId);
+            var eclipseEnabled = steamApp is not null
+                && runtime.Eclipse.IsSupported(game.AppId)
+                && runtime.Eclipse.GetStatus(game.AppId, steamApp.Root, null)?.State == "enabled";
+
+            var hasInstalledUpscaler = game.State is UpscalerGameStates.Installed or UpscalerGameStates.PanelUnknown;
+            var hasActiveChanges = hasInstalledUpscaler || ls.LsfgEnabled || ls.MakoSpatialEnabled || eclipseEnabled;
+            var hasWarning = !hasActiveChanges && game.State is UpscalerGameStates.Foreign or UpscalerGameStates.Missing;
+
+            var replacedText = FormatReplacedTechs(game, ls);
+            var nativeText = FormatNativeTechs(game.Inputs);
+
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             info.Children.Add(new TextBlock
             {
                 Text = game.Name,
                 FontWeight = FontWeights.SemiBold,
                 TextTrimming = TextTrimming.CharacterEllipsis,
+                Margin = hasActiveChanges || hasWarning ? new Thickness(0, 0, 14, 0) : new Thickness(0),
             });
 
-            // Unified Steam Deck style status line: e.g. "● FSR 3.1 - Lossless ×2 · 🌙 Eclipse"
-            var ls = runtime.Lossless.GetProfile(game.AppId);
-            var parts = new List<string>();
-            var stateText = GameStateSummary(game);
-            if (!string.IsNullOrEmpty(stateText)) parts.Add(stateText);
-            else if (ls.MakoSpatialEnabled) parts.Add("Mako");
-
-            if (ls.LsfgEnabled)
+            string? techLine = null;
+            string techBrushKey = "TextMutedBrush";
+            if (!string.IsNullOrEmpty(replacedText))
             {
-                parts.Add(ls.Mode == "adaptive" ? $"Lossless {ls.TargetFps} FPS" : $"Lossless ×{ls.Multiplier}");
+                techLine = replacedText;
+                techBrushKey = "SuccessBrush";
+            }
+            else if (!string.IsNullOrEmpty(nativeText))
+            {
+                techLine = nativeText;
+                techBrushKey = "TextMutedBrush";
+            }
+            else if (hasWarning)
+            {
+                techLine = GameStateSummary(game);
+                techBrushKey = "WarnBrush";
             }
 
-            var hasEclipse = runtime.Eclipse.IsSupported(game.AppId);
-            if (hasEclipse) parts.Add("🌙 Eclipse");
-
-            if (parts.Count > 0)
+            if (!string.IsNullOrEmpty(techLine))
             {
-                var bullet = game.State switch
-                {
-                    UpscalerGameStates.Installed or UpscalerGameStates.PanelUnknown => "● ",
-                    UpscalerGameStates.Foreign or UpscalerGameStates.Missing => "⚠ ",
-                    _ => ls.LsfgEnabled || ls.MakoSpatialEnabled ? "◔ " : "",
-                };
-                var brushKey = game.State switch
-                {
-                    UpscalerGameStates.Installed or UpscalerGameStates.PanelUnknown => "SuccessBrush",
-                    UpscalerGameStates.Foreign or UpscalerGameStates.Missing => "WarnBrush",
-                    _ => (ls.LsfgEnabled || ls.MakoSpatialEnabled || hasEclipse) ? "AccentBrush" : "TextSecondaryBrush",
-                };
                 info.Children.Add(new TextBlock
                 {
-                    Text = bullet + string.Join(" · ", parts),
+                    Text = techLine,
                     FontSize = 11.5,
-                    Foreground = (System.Windows.Media.Brush)FindResource(brushKey),
+                    Foreground = (System.Windows.Media.Brush)FindResource(techBrushKey),
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     Margin = new Thickness(0, 2, 0, 0),
                 });
@@ -419,6 +424,22 @@ public partial class MainWindow : Window
             row.Children.Add(coverBorder);
             Grid.SetColumn(info, 1);
             row.Children.Add(info);
+
+            if (hasActiveChanges || hasWarning)
+            {
+                var dot = new System.Windows.Shapes.Ellipse
+                {
+                    Width = 8,
+                    Height = 8,
+                    Fill = (System.Windows.Media.Brush)FindResource(hasActiveChanges ? "SuccessBrush" : "WarnBrush"),
+                    HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+                    VerticalAlignment = System.Windows.VerticalAlignment.Top,
+                    Margin = new Thickness(0, 1, 1, 0),
+                    IsHitTestVisible = false,
+                };
+                Grid.SetColumnSpan(dot, 2);
+                row.Children.Add(dot);
+            }
 
             var isSelected = game.AppId == selectedAppId;
             var btn = new Button
@@ -434,6 +455,62 @@ public partial class MainWindow : Window
 
             _ = LoadCoverIntoAsync(coverImg, game.AppId);
         }
+    }
+
+    private static string FormatNativeTechs(string[]? inputs)
+    {
+        if (inputs is not { Length: > 0 }) return string.Empty;
+        var list = new List<string>();
+        foreach (var kind in inputs)
+        {
+            var label = kind.ToLowerInvariant() switch
+            {
+                "dlss" => "DLSS",
+                "fsr31" => "FSR 3.1",
+                "fsr2" => "FSR 2",
+                "xess" => "XeSS",
+                "dlssg" => "DLSS FG",
+                "fsrfg" => "FSR FG",
+                "xefg" => "XeFG",
+                _ => null,
+            };
+            if (label is not null && !list.Contains(label))
+            {
+                list.Add(label);
+            }
+        }
+        return string.Join(" · ", list);
+    }
+
+    private static string FormatReplacedTechs(UpscalerGameSummary game, PanelDeControl.Hardware.Upscalers.LosslessMakoProfile ls)
+    {
+        var parts = new List<string>();
+        if (game.State is UpscalerGameStates.Installed or UpscalerGameStates.PanelUnknown)
+        {
+            parts.Add(!string.IsNullOrEmpty(game.Label) ? game.Label! : "OptiScaler");
+            if (game.FrameGen == true)
+            {
+                var fgLabel = game.FrameGenRoute switch
+                {
+                    "anr" => "ANR FG",
+                    "optiscaler" => "OptiFG",
+                    "helixsr-fg" => "Helix FG",
+                    _ => "FSR FG",
+                };
+                parts.Add(fgLabel);
+            }
+        }
+        else if (ls.MakoSpatialEnabled)
+        {
+            parts.Add($"Mako {ls.ScalingType}");
+        }
+
+        if (ls.LsfgEnabled)
+        {
+            parts.Add(ls.Mode == "adaptive" ? $"LSFG {ls.TargetFps} FPS" : $"LSFG ×{ls.Multiplier}");
+        }
+
+        return string.Join(" · ", parts);
     }
 
     private static string GameStateSummary(UpscalerGameSummary game)

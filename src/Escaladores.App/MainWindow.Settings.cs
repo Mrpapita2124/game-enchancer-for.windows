@@ -159,6 +159,13 @@ public partial class MainWindow
             if (selectedQuality.Length > 0) lastPanelQuality = selectedQuality;
             install.FrameGen = options.FrameGen == "on" ? true : null;
             install.FrameGenRoute = options.FrameGenRoute;
+            var summaryRow = games.FirstOrDefault(g => g.AppId == appId);
+            if (summaryRow is not null)
+            {
+                summaryRow.FrameGen = install.FrameGen;
+                summaryRow.FrameGenRoute = install.FrameGen == true ? install.FrameGenRoute : null;
+                RenderGamesList();
+            }
             ShowResult(Localization.Get(options.Live == false ? "UpscalersAppliedNextLaunch" : "UpscalersApplied"), true);
         }
         else

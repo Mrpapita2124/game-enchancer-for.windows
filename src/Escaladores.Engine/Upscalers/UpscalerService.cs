@@ -228,15 +228,12 @@ public sealed partial class UpscalerService : IUpscalersController
         {
             seen.Add(app.AppId);
             var row = Summary(app, images);
-            if (row.State == UpscalerGameStates.None)
+            GameAnalysis? analysis = null;
+            if (clockWatch.Elapsed <= OverviewScanBudget)
             {
-                if (clockWatch.Elapsed > OverviewScanBudget)
+                analysis = Scan(app, null);
+                if (row.State == UpscalerGameStates.None)
                 {
-                    row.Scanned = false;
-                }
-                else
-                {
-                    var analysis = Scan(app, null);
                     if (Recover(app, analysis) is { } recovered)
                     {
                         row = recovered == UpscalerGameStates.Installed ? Summary(app, images) : WithState(row, recovered);
@@ -246,6 +243,11 @@ public sealed partial class UpscalerService : IUpscalersController
                         row.State = UpscalerGameStates.Foreign;
                     }
                 }
+                row.Inputs = analysis.Inputs.Count > 0 ? analysis.Inputs.Select(i => i.Key).ToArray() : null;
+            }
+            else if (row.State == UpscalerGameStates.None)
+            {
+                row.Scanned = false;
             }
 
             if (clockWatch.Elapsed <= OverviewScanBudget && CanSuggestCorrection(row) && store.Install(app.AppId) is { } stored
@@ -327,6 +329,7 @@ public sealed partial class UpscalerService : IUpscalersController
                 summary.State = UpscalerGameStates.Foreign;
             }
         }
+        summary.Inputs = analysis.Inputs.Count > 0 ? analysis.Inputs.Select(i => i.Key).ToArray() : null;
 
         var generation = Gpu.Generation;
         var wiki = Resolved(app, "optiscaler");
@@ -1493,6 +1496,8 @@ public sealed partial class UpscalerService : IUpscalersController
             row.Build = stored.Install.Build;
             row.Version = UpscalerLabel.ConfiguredVersion(data.Catalog, stored.Install);
             row.Label = UpscalerLabel.Badge(data.Catalog, stored.Install);
+            row.FrameGen = stored.Install.Options.FrameGen ? true : null;
+            row.FrameGenRoute = stored.Install.Options.FrameGen ? stored.Install.Options.FrameGenRoute : null;
         }
 
         return row;

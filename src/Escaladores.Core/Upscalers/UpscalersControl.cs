@@ -454,6 +454,16 @@ public sealed class UpscalerGameSummary
 
     [DataMember(Name = "auto_correction", Order = 10, EmitDefaultValue = false)]
     public UpscalerAutoCorrection? AutoCorrection { get; set; }
+
+    /// <summary>Native upscaler / frame generation inputs detected in the game folder (e.g. dlss, fsr31, xess, dlssg, fsrfg, xefg).</summary>
+    [DataMember(Name = "inputs", Order = 11, EmitDefaultValue = false)]
+    public string[]? Inputs { get; set; }
+
+    [DataMember(Name = "frame_gen", Order = 12, EmitDefaultValue = false)]
+    public bool? FrameGen { get; set; }
+
+    [DataMember(Name = "frame_gen_route", Order = 13, EmitDefaultValue = false)]
+    public string? FrameGenRoute { get; set; }
 }
 
 [DataContract]

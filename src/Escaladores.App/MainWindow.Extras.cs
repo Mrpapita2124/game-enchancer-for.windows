@@ -156,6 +156,7 @@ public partial class MainWindow
         {
             await Task.Run(() => runtime.Eclipse.Enable(appId, gameRoot, buildId, archivePath, runtime.GetRunningImages));
             ShowEclipseStatus("✓ Mod Eclipse activado con copia de seguridad reversible.", isError: false);
+            RenderGamesList();
         }
         catch (EclipseModException ex)
         {
@@ -190,6 +191,7 @@ public partial class MainWindow
         {
             await Task.Run(() => runtime.Eclipse.Disable(appId, gameRoot, buildId, runtime.GetRunningImages));
             ShowEclipseStatus("✓ Mod Eclipse desactivado y originales restaurados.", isError: false);
+            RenderGamesList();
         }
         catch (EclipseModException ex)
         {

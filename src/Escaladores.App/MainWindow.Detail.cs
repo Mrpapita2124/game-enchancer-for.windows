@@ -87,6 +87,12 @@ public partial class MainWindow
         }
 
         detail = response.Game;
+        var summaryRow = games.FirstOrDefault(g => g.AppId == detail.Game.AppId);
+        if (summaryRow is not null && summaryRow.Inputs is null && detail.Game.Inputs is { Length: > 0 })
+        {
+            summaryRow.Inputs = detail.Game.Inputs;
+            RenderGamesList();
+        }
         var installed = detail.Install;
         tested = TestedDefaults.For(detail, gpuFamily);
         selectedBuild = TestedDefaults.OpenBuild(detail, selectedBuild, tested);
